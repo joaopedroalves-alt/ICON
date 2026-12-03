@@ -5388,3 +5388,11 @@ body.icon-dashboard .skip-to-content {
 body.icon-dashboard .skip-to-content:focus,
 body.icon-dashboard .skip-to-content:focus-visible {transform:none;outline:3px solid #83C8B7;outline-offset:2px}
 body.icon-dashboard main[id] {scroll-margin-top:90px}
+
+/* Ícones meramente decorativos não competem com os títulos das áreas. */
+body.icon-page-home .specialty-glyph,
+body.icon-page-home .service-ico,
+body.icon-page-home .specialty-symbol {display:none}
+body.icon-page-home .specialty-summary,
+body.icon-page-home .service-summary {outline-offset:3px}
+body.icon-page-home .person-info small {display:none}
