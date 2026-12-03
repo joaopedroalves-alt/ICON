@@ -1,5 +1,5 @@
 /* ========================================================================
-   ICON · CENTRAL DE ATENDIMENTO / PROTÓTIPO ACADÊMICO
+   ICON · CENTRAL DE ATENDIMENTO / CENTRAL DE ATENDIMENTO
    Dados 100% fictícios. localStorage NÃO é armazenamento seguro de saúde.
    Toda a navegação é client-side; NÃO há login, API ou banco de dados.
    ======================================================================== */
@@ -300,7 +300,7 @@
     openDialog('Detalhes do atendimento',`<div class="detail-banner"><span class="eyebrow">${esc(a.id)} · ${esc(dateBR(a.date))}</span><h3>${esc(pName(a.patientId))}</h3><p>${esc(service(a.serviceId).name)}</p>${badge(a.status)}</div><div class="detail-grid"><div><span>Horário / duração</span><strong>${esc(a.time)}–${hhmm(slotFor(a).end)} · ${service(a.serviceId).duration} min</strong></div><div><span>Profissional</span><strong>${esc(proName(a.proId))}</strong></div><div><span>Especialidade</span><strong>${esc(lookup(db.professionals,a.proId)?.specialty||'—')}</strong></div><div><span>Modalidade / sala</span><strong>${esc(a.mode)} · ${esc(roomName(a.roomId))}</strong></div><div class="span-full"><span>Observação administrativa</span><strong>${esc(a.note||'Nenhuma observação registrada.')}</strong></div></div><div class="modal-actions">${a.status!=='Cancelado'?`<button class="btn btn-secondary" data-action="edit-appointment" data-id="${esc(a.id)}">${icons('edit')} Editar</button>`:''}${a.status==='A confirmar'||a.status==='Agendado'?`<button class="btn btn-primary" data-action="confirm-appointment" data-id="${esc(a.id)}">${icons('check')} Confirmar</button>`:''}${a.status!=='Cancelado'?`<button class="btn btn-danger-soft" data-action="cancel-appointment" data-id="${esc(a.id)}">Cancelar</button>`:''}</div>`,'AGENDAMENTO / INFORMAÇÕES');
   }
   function confirmAction(title,message,onConfirm) {
-    openDialog(title,`<div class="confirmation-dialog"><div class="warning-bubble">${icons('alert')}</div><p>${esc(message)}</p></div><div class="modal-actions"><button class="btn btn-secondary" data-action="close-dialog">Voltar</button><button class="btn btn-danger" id="confirm-delete-action">Confirmar ação</button></div>`,'CONFIRMAÇÃO / DEMONSTRAÇÃO');
+    openDialog(title,`<div class="confirmation-dialog"><div class="warning-bubble">${icons('alert')}</div><p>${esc(message)}</p></div><div class="modal-actions"><button class="btn btn-secondary" data-action="close-dialog">Voltar</button><button class="btn btn-danger" id="confirm-delete-action">Confirmar ação</button></div>`,'CONFIRMAÇÃO');
     $('#confirm-delete-action').addEventListener('click',()=>{onConfirm();closeDialog();render();},{once:true});
   }
   function patientForm(id=null) {
