@@ -1,8 +1,8 @@
 /* ==========================================================================
    ICON — ESTILOS UNIFICADOS (icon.css)
-   Um unico arquivo: pagina institucional, 4 dashboards, integracao e legado.
+   Um unico arquivo: pagina institucional, quatro dashboards e integracao.
    ESCOPO: cada secao tem uma classe no <body>, evitando conflitos de estilos.
-   Para editar, pesquise pelos marcadores [01] a [07].
+   Para editar, pesquise pelos marcadores [01] a [06].
    index.css, dashboard-*.css e icon-integracao.css foram consolidados aqui.
    O antigo dashbord-cliente.css era duplicata de dashboard-cliente.css.
    NAO remova os prefixos icon-page-* ou icon-dashboard das regras.
@@ -5377,3 +5377,14 @@ body.icon-dashboard.if-dark :is(button,input,textarea,select,a,[role="button"]):
 @media(prefers-reduced-motion:reduce) {
   body.icon-page-home *,body.icon-dashboard * {scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Acesso direto ao conteúdo para usuários de teclado. */
+body.icon-dashboard .skip-to-content {
+ position:fixed;top:10px;left:12px;z-index:10000;transform:translateY(-160%);
+ background:#F5F1E7;color:#17465B;font:650 13px/1.4 Inter,system-ui,sans-serif;
+ padding:11px 15px;border:2px solid #17465B;border-radius:5px;
+ text-decoration:none;
+}
+body.icon-dashboard .skip-to-content:focus,
+body.icon-dashboard .skip-to-content:focus-visible {transform:none;outline:3px solid #83C8B7;outline-offset:2px}
+body.icon-dashboard main[id] {scroll-margin-top:90px}
