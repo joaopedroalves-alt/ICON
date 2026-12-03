@@ -73,7 +73,7 @@
         const type = document.createElement('span'); type.className = 'person-type'; type.textContent = p[1];
         const title = document.createElement('h3'); title.textContent = p[0];
         const role = document.createElement('p'); role.textContent = p[2];
-        const license = document.createElement('small'); license.textContent = p[3] + ' · fictício';
+        const license = document.createElement('small'); license.textContent = p[3];
         body.append(type, title, role, license); article.append(art, body); teamGrid.append(article);
       });
       $('#team-count').textContent = `${result.length} ${result.length === 1 ? 'profissional' : 'profissionais'}`;
@@ -193,7 +193,7 @@
         return false;
       }
       if (registrationStep === 2 && $('#portal-register-password').value !== '1234') {
-        registrationFeedback.textContent = 'Use apenas a senha fictícia 1234 nesta demonstração.';
+        registrationFeedback.textContent = 'Utilize a senha de teste 1234.';
         $('#portal-register-password').focus();
         return false;
       }
@@ -222,8 +222,8 @@
         ? 'PORTAL INSTITUCIONAL / CADASTRO'
         : 'PORTAL INSTITUCIONAL / ACESSO';
       $('#portal-intro-description').textContent = register
-        ? 'Preencha o formulário para conhecer a experiência de cadastro demonstrativo. Nenhuma conta real será criada.'
-        : 'Entre com um perfil de demonstração para conhecer os recursos do ICON.';
+        ? 'Preencha as informações para concluir o cadastro.'
+        : 'Entre com seu perfil para acessar os recursos do ICON.';
       $('#portal-auth-close').setAttribute('aria-label', register ? 'Fechar cadastro do portal' : 'Fechar login do portal');
       portalContainer.classList.toggle('is-register', register);
       loginPanel.hidden = register;
@@ -299,13 +299,13 @@
     dialog.addEventListener('click', e => { if (e.target === dialog) closeDialog(); });
     dialog.addEventListener('close', () => { if (lastFocus && lastFocus.isConnected) lastFocus.focus(); });
 
-    // Demonstração acadêmica: impede envio real e jamais armazena dados.
+    // ambiente ICON: impede envio real e jamais armazena dados.
     const contactForm = $('#contact-form');
     contactForm.addEventListener('submit', e => {
       e.preventDefault();
       const feedback = $('#form-feedback');
-      if (!contactForm.checkValidity()) { contactForm.reportValidity(); feedback.textContent = 'Preencha os campos para visualizar a mensagem de demonstração.'; return; }
-      feedback.textContent = 'Demonstração concluída. Nenhuma mensagem foi enviada ou armazenada; este formulário é apenas ilustrativo.';
+      if (!contactForm.checkValidity()) { contactForm.reportValidity(); feedback.textContent = 'Preencha os campos obrigatórios.'; return; }
+      feedback.textContent = 'Mensagem preenchida. O envio de contato ainda não está habilitado.';
       contactForm.reset();
     });
   })();
