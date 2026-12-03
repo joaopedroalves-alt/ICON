@@ -365,3 +365,52 @@ body.icon-dashboard.if-dark :is(
     transition:none !important;
   }
 }
+
+
+/* ICON | ajustes finais da auditoria
+   Os ícones da busca móvel passam a atuar como labels clicáveis também no claro. */
+body.icon-dashboard .global-search-trigger {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  cursor:text;
+  color:inherit;
+}
+body.icon-dashboard .global-search-trigger svg {
+  display:block;
+  width:16px;
+  height:16px;
+  pointer-events:none;
+}
+body.icon-dashboard.if-dark .global-search-trigger {
+  color:#a8d4e1 !important;
+}
+/* Pequenos elementos que mantinham fundo branco no escuro. */
+body.icon-page-secretario.if-dark :is(.today-chip,.round-arrow) {
+  background:#214858 !important;
+  border-color:#477181 !important;
+  color:#e7f3f6 !important;
+}
+body.icon-page-secretario.if-dark :is(.today-chip,.round-arrow) svg {
+  color:#a6dfe6 !important;
+}
+body.icon-page-medico.if-dark .icon-action {
+  background:#244b5a !important;
+  border-color:#477181 !important;
+  color:#eaf6f8 !important;
+}
+body.icon-page-medico.if-dark .icon-action:hover {
+  background:#265369 !important;
+  border-color:#5f92a3 !important;
+}
+body.icon-page-paciente.if-dark .skip {
+  background:#214858 !important;
+  color:#eff8fa !important;
+  border:1px solid #5a8391;
+}
+body.icon-dashboard.if-dark :is(.notification-popover,.notify-pop)
+  :is(.popover-footer,.pop-foot,.notification-footer):hover {
+  background:#265369 !important;
+  color:#f2f9fc !important;
+}
