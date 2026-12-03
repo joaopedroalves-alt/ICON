@@ -931,6 +931,28 @@ body.icon-page-home .service-card .service-detail .service-detail-disclaimer{
   body.icon-page-home details.service-card{min-height:260px}
 }
 
+/* Serviços: cards alinhados quando fechados, altura independente ao expandir.
+   Sem mudanças em cores, tipografia, bordas, tamanhos ou conteúdo. */
+body.icon-page-home .service-grid {
+  position: relative;
+  align-items: start;
+}
+body.icon-page-home .service-grid.is-independent-layout {
+  display: block;
+}
+body.icon-page-home .service-grid.is-independent-layout > details.service-card {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  align-self: start;
+  transition: top .2s ease, left .2s ease, transform .3s, background .3s, border-color .3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.icon-page-home .service-grid.is-independent-layout > details.service-card {
+    transition: none;
+  }
+}
+
 /* ========================================================================
   [02] DASHBOARD-ADMIN.CSS — ADMINISTRADOR
   Escopo: body.icon-page-admin
