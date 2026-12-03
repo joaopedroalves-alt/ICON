@@ -1,557 +1,157 @@
-/* ======================================================================
-   ICON — MODELO NEURAL 3D DO HERO
-   Three.js via CDN (ES Module). Nenhum framework adicional.
-
-   Um cérebro anatômico estilizado é descrito por um único volume cortical.
-   A superfície possui circunvoluções e sulcos; os neurônios são distribuídos
-   SOBRE a superfície e ligados aos vizinhos mais próximos, em 3 dimensões.
-   Pontos, dendritos, feixes e sinais de transmissão são geometrias WebGL.
-
-   Este arquivo funciona junto ao novo index.html e icon.css.
-   O SVG inline no HTML permanece visível se WebGL/CDN não estiver disponível.
-   ====================================================================== */
+/* ICON — cérebro low-poly procedural. Malha única, faces invisíveis. */
 (() => {
   'use strict';
-  const hero = document.querySelector('.hero');
-  const holder = document.querySelector('#brain-model');
-  if (!hero || !holder) return;
+  const hero=document.querySelector('.hero'), holder=document.querySelector('#brain-model');
+  if(!hero||!holder||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  let THREE,renderer,scene,camera,brain,observer,resizeObserver,frame=0,visible=false,started=false,dead=false;
+  const pointer={x:0,y:0,active:false}, smooth={x:0,y:0};
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  // Movimento reduzido: alternativa estática, sem carregar motor 3D.
-  if (reduceMotion.matches) return;
-
-  const OPTIONS = Object.freeze({
-    cdn: 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js',
-    dprMaximum: 1.6,
-    spinRadiansPerSecond: 0.057,
-    mouseSmoothing: 3.0,
-    fullNodesPerHemisphere: 1250,
-    compactNodesPerHemisphere: 600,
-    maxFPScompact: 35,
-  });
-
-  let THREE;
-  let renderer = null;
-  let scene = null;
-  let camera = null;
-  let brain = null;
-  let intersections = null;
-  let resizeObserver = null;
-  let canvas = null;
-  let created = false;
-  let loading = false;
-  let destroyed = false;
-  let visible = false;
-  let rafId = 0;
-  let lastFrameMs = 0;
-  let elapsed = 0;
-  let compact = false;
-  let pxRatio = 1;
-  let neurons = [];
-  let neighbors = [];
-  let pulses = [];
-  let pulseGeometry = null;
-  let pulseMaterial = null;
-  let nodeMaterial = null;
-  let qualityMedia = null;
-  const mouse = { x: 0, y: 0, active: false, smoothedX: 0, smoothedY: 0 };
-
-  // Gerador determinístico: mantém a geometria estável entre carregamentos.
-  function randomFactory(seed) {
-    let state = seed >>> 0;
-    return () => {
-      state += 0x6D2B79F5;
-      let t = state;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  function geometry(){
+    // Superfície fundida: hemisférios, região temporal, cerebelo e tronco.
+    const nx=11,ny=10,nz=13,lo=[-1.65,-1.62,-1.95],hi=[1.65,1.36,1.90];
+    const steps=[(hi[0]-lo[0])/nx,(hi[1]-lo[1])/ny,(hi[2]-lo[2])/nz];
+    const oval=(x,y,z,cx,cy,cz,rx,ry,rz)=>
+      (Math.hypot((x-cx)/rx,(y-cy)/ry,(z-cz)/rz)-1)*Math.min(rx,ry,rz);
+    const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25;};
+    const field=(x,y,z)=>{
+      let d=smin(
+        oval(x,y,z,-.49,.16,.04,.77,.91,1.52),
+        oval(x,y,z,.49,.16,.04,.77,.91,1.52),.17);
+      d=smin(d,oval(x,y,z,-.47,.43,-.04,.70,.70,1.27),.34);
+      d=smin(d,oval(x,y,z,.47,.43,-.04,.70,.70,1.27),.34);
+      d=smin(d,oval(x,y,z,-.74,-.40,.37,.44,.35,.72),.21);
+      d=smin(d,oval(x,y,z,.74,-.40,.37,.44,.35,.72),.21);
+      d=smin(d,oval(x,y,z,0,-.81,-.94,.70,.33,.48),.32);
+      d=smin(d,oval(x,y,z,0,-.88,-.62,.32,.33,.43),.32);
+      d=smin(d,oval(x,y,z,0,-1.23,-.46,.16,.34,.20),.20);
+      const mask=clamp((y+.62)*2.2,0,1);
+      const groove=Math.exp(-x*x/.012)*clamp((y-.56)*3.6,0,1)*clamp((z+1.2)*2.3,0,1)*.13;
+      const folds=(Math.sin(z*12+y*10+Math.sin(x*5)*1.8)*Math.cos(x*12-y*6)*.025+
+          Math.sin(z*20-x*7+y*3)*.012+Math.cos(x*17+z*8-y*11)*.011)*mask;
+      return d+groove+folds+Math.sin(y*33+z*3)*.010*(1-mask)*clamp((-z-.34)*2.8,0,1);
     };
-  }
-  const rng = randomFactory(19042026);
-  const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
-
-  /* Cérebro artístico LOW-POLY: os hemisférios compartilham um contorno,
-     mas a fissura central permanece visível. As dobras deformam a superfície.
-     Modelo ilustrativo, não uma reconstrução anatômica para diagnóstico. */
-  function brainSurface(side, v, theta) {
-    const ring = Math.sqrt(Math.max(0, 1-v*v));
-    const lateral = Math.max(0, Math.cos(theta));
-    const depth = Math.sin(theta); // frente do cérebro em z positivo
-    const upper = Math.max(0, v);
-    const lower = Math.max(0,-v);
-
-    // Lobos integrados ao mesmo volume, evitando peças e protuberâncias soltas.
-    const frontal = Math.exp(-Math.pow((depth-0.63)/0.46,2))
-      * Math.exp(-Math.pow((v-0.15)/0.66,2));
-    const temporal = Math.exp(-Math.pow((v+0.36)/0.24,2))
-      * Math.exp(-Math.pow((depth-0.04)/0.58,2))
-      * Math.pow(lateral,1.3);
-    const occipital = Math.exp(-Math.pow((depth+0.70)/0.43,2))
-      * Math.exp(-Math.pow((v+0.06)/0.62,2));
-
-    // Sulcos em relevo, moderados para o estilo de poucos polígonos.
-    const folds =
-      0.047*Math.sin(7.8*theta + 5.2*v + 0.35*Math.sin(7*v)) +
-      0.026*Math.sin(13.2*theta - 8.5*v) +
-      0.011*Math.cos(18.2*theta + 10.4*v);
-    const centralSulcus = Math.exp(-Math.pow((depth-0.10-0.15*v)/0.14,2))
-      * Math.pow(lateral,0.75) * (0.55+0.45*upper);
-    const lateralSulcus = Math.exp(-Math.pow((v+0.30+0.09*depth)/0.12,2))
-      * Math.pow(lateral,1.4);
-
-    const width = 1 + 0.085*frontal + 0.060*occipital
-      + 0.105*temporal + 0.040*upper - 0.15*lower;
-    const relief = 1 + 0.75*folds - 0.062*centralSulcus
-      - 0.072*lateralSulcus;
-    const x = side * (0.032 + 0.99*ring*lateral*width*relief);
-    const fissure = 0.093*upper*Math.exp(-Math.pow(x/0.22,2));
-    const y = 0.90*v + 0.042*frontal + 0.014*occipital
-      - 0.060*temporal - 0.047*lower - fissure
-      + 0.013*ring*Math.sin(6.1*theta-6.8*v);
-    const z = ring*depth*(0.83 + 0.12*frontal + 0.045*occipital
-      + 0.045*upper - 0.025*lower)
-      * (1 + 0.58*folds - 0.035*centralSulcus)
-      + 0.026*Math.max(0,depth)*ring*ring;
-
-    return { x, y, z, side };
-  }
-
-  function generateHemisphere(side, count) {
-    const result = [];
-    const golden = Math.PI * (3 - Math.sqrt(5));
-    for (let i = 0; i < count; i++) {
-      const v = 1 - 2 * (i + 0.5) / count;
-      const theta = clamp(-Math.PI/2 + (golden*i) % Math.PI + (rng()-.5)*0.045, -Math.PI/2+.004, Math.PI/2-.004);
-      result.push(brainSurface(side, v, theta));
-    }
-    return result;
-  }
-
-  // Linhas profundas e leves alternam tons de ciano, oceano e verde água.
-  function addSegments(positions, color, opacity) {
-    if (!positions.length) return;
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity,
-      depthWrite: false, depthTest: true, toneMapped: false });
-    brain.add(new THREE.LineSegments(geo, mat));
-  }
-
-  // Shader para partículas de halo suave, em vez de pixels quadrados.
-  function pointMaterial() {
-    return new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.NormalBlending,
-      uniforms: { uDpr: { value: pxRatio } },
-      vertexShader: `
-        attribute float aSize;
-        attribute float aAlpha;
-        attribute vec3 aColor;
-        uniform float uDpr;
-        varying float vAlpha;
-        varying vec3 vColor;
-        void main() {
-          vec4 view = modelViewMatrix * vec4(position, 1.0);
-          gl_Position = projectionMatrix * view;
-          gl_PointSize = max(1.5, aSize * uDpr);
-          vAlpha = aAlpha;
-          vColor = aColor;
-        }
-      `,
-      fragmentShader: `
-        precision mediump float;
-        varying float vAlpha;
-        varying vec3 vColor;
-        void main() {
-          float r = length(gl_PointCoord - vec2(0.5)) * 2.0;
-          if (r > 1.0) discard;
-          float core = exp(-16.0 * r * r);
-          float halo = exp(-3.6 * r * r);
-          float a = (0.82 * core + 0.24 * halo) * vAlpha;
-          gl_FragColor = vec4(vColor, a);
-        }
-      `
-    });
-  }
-
-  function makeNetwork(perHemisphere) {
-    neurons = [...generateHemisphere(-1, perHemisphere), ...generateHemisphere(1, perHemisphere)];
-    neighbors = Array.from({ length: neurons.length }, () => []);
-    const lineCyan = [], lineOcean = [], lineMint = [], dendrites = [];
-    const edges = [];
-    const known = new Set();
-    const cell = 0.20;
-    const buckets = [new Map(), new Map()];
-    const cellkey = (x, y, z) => `${Math.floor(x / cell)}:${Math.floor(y / cell)}:${Math.floor(z / cell)}`;
-    for (let i = 0; i < neurons.length; i++) {
-      const p = neurons[i];
-      const bucket = buckets[p.side < 0 ? 0 : 1];
-      const key = cellkey(p.x, p.y, p.z);
-      if (!bucket.has(key)) bucket.set(key, []);
-      bucket.get(key).push(i);
-    }
-    function link(a, b) {
-      if (a === b) return;
-      const id = a < b ? `${a}|${b}` : `${b}|${a}`;
-      if (known.has(id)) return;
-      known.add(id);
-      neighbors[a].push(b);
-      neighbors[b].push(a);
-      const p = neurons[a], q = neurons[b];
-      edges.push([a, b]);
-      // Ponto médio ligeiramente desviado: o filamento não parece um arame rígido.
-      const mx = (p.x + q.x) / 2 + p.side * 0.008;
-      const my = (p.y + q.y) / 2 + 0.006 * (rng() - 0.5);
-      const mz = (p.z + q.z) / 2 + 0.009;
-      const layers = [lineCyan, lineOcean, lineMint];
-      const target = layers[rng() < 0.46 ? 0 : rng() < 0.68 ? 1 : 2];
-      target.push(p.x, p.y, p.z, mx, my, mz, mx, my, mz, q.x, q.y, q.z);
-    }
-
-    // Indexação espacial evita comparação quadrática de todos os pares.
-    neurons.forEach((p, i) => {
-      const map = buckets[p.side < 0 ? 0 : 1];
-      const cx = Math.floor(p.x / cell), cy = Math.floor(p.y / cell), cz = Math.floor(p.z / cell);
-      const candidates = [];
-      for (let dx = -1; dx <= 1; dx++) {
-        for (let dy = -1; dy <= 1; dy++) {
-          for (let dz = -1; dz <= 1; dz++) {
-            const list = map.get(`${cx + dx}:${cy + dy}:${cz + dz}`);
-            if (!list) continue;
-            for (const j of list) {
-              if (j === i) continue;
-              const q = neurons[j];
-              const d2 = (p.x-q.x)**2+(p.y-q.y)**2+(p.z-q.z)**2;
-              if (d2 > 0.002 && d2 < 0.046) candidates.push([j,d2]);
-            }
-          }
-        }
-      }
-      candidates.sort((a,b) => a[1]-b[1]);
-      const max = 3 + (rng() < 0.56 ? 1 : 0);
-      for (let k = 0, used = 0; k < candidates.length && used < max; k++) {
-        if (k > 1 && rng() < 0.12) continue;
-        link(i, candidates[k][0]);
-        used++;
-      }
-    });
-    addSegments(lineOcean, 0x2c8092, 0.27);
-    addSegments(lineCyan, 0x78bbd2, 0.43);
-    addSegments(lineMint, 0x83c8b7, 0.36);
-
-    // Traçados orgânicos sobre as dobras, seguindo as coordenadas anatômicas.
-    const gyri = [], sulci = [];
-    for (const side of [-1, 1]) {
-      // Fileiras longitudinais sinuosas.
-      for (let track = 0; track < 13; track++) {
-        const base = -Math.PI/2 + Math.PI*(track/12);
-        let prev = null;
-        for (let i = 0; i <= 48; i++) {
-          const t = i / 48;
-          const v = -0.93 + 1.86 * t;
-          const angle = clamp(base + 0.063*Math.sin(15*t+track*1.7) + 0.035*Math.sin(31*t-track), -Math.PI/2+.004, Math.PI/2-.004);
-          const next = brainSurface(side, v, angle);
-          if (prev) gyri.push(prev.x,prev.y,prev.z,next.x,next.y,next.z);
-          prev = next;
-        }
-      }
-      // Curvas transversais, menos regulares e mais discretas.
-      for (let band = 0; band < 6; band++) {
-        const base = -0.80 + 1.60 * (band / 5);
-        let prev = null;
-        for (let i = 0; i <= 58; i++) {
-          const theta = -Math.PI/2 + Math.PI*i/58;
-          const v = clamp(base + 0.045 * Math.sin(5 * theta + band * 1.3), -.97, .97);
-          const next = brainSurface(side, v, theta);
-          if (prev) sulci.push(prev.x,prev.y,prev.z,next.x,next.y,next.z);
-          prev = next;
+    const gx=nx+1,gy=ny+1,gz=nz+1;
+    const id=(i,j,k)=>(k*gy+j)*gx+i, vals=new Float32Array(gx*gy*gz);
+    for(let k=0;k<gz;k++)for(let j=0;j<gy;j++)for(let i=0;i<gx;i++)
+      vals[id(i,j,k)]=field(lo[0]+i*steps[0],lo[1]+j*steps[1],lo[2]+k*steps[2]);
+    const corners=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];
+    const tets=[[0,5,1,6],[0,1,2,6],[0,2,3,6],[0,3,7,6],[0,7,4,6],[0,4,5,6]];
+    const verts=[],indices=[],lookup=new Map();
+    const add=p=>{
+      const key=p.map(v=>Math.round(v*100000)).join(',');
+      let v=lookup.get(key);
+      if(v===undefined){v=verts.length/3;lookup.set(key,v);verts.push(...p);}
+      return v;
+    };
+    const vertex=(a,b,va,vb)=>{
+      const t=clamp(va/(va-vb),0,1);
+      return a.map((v,i)=>v+(b[i]-v)*t);
+    };
+    const triangle=(a,b,c)=>indices.push(add(a),add(b),add(c));
+    for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+      const pts=corners.map(([a,b,c])=>[lo[0]+(i+a)*steps[0],lo[1]+(j+b)*steps[1],lo[2]+(k+c)*steps[2]]);
+      const v=corners.map(([a,b,c])=>vals[id(i+a,j+b,k+c)]);
+      for(const tet of tets){
+        const inside=tet.filter(n=>v[n]<0),outside=tet.filter(n=>v[n]>=0);
+        if(!inside.length||!outside.length)continue;
+        const cross=(a,b)=>vertex(pts[a],pts[b],v[a],v[b]);
+        if(inside.length===1){const a=inside[0];triangle(cross(a,outside[0]),cross(a,outside[1]),cross(a,outside[2]));}
+        else if(inside.length===3){const a=outside[0];triangle(cross(a,inside[0]),cross(a,inside[2]),cross(a,inside[1]));}
+        else{
+          const [a,b]=inside,[c,d]=outside;
+          const ac=cross(a,c),ad=cross(a,d),bc=cross(b,c),bd=cross(b,d);
+          triangle(ac,ad,bc);triangle(bc,ad,bd);
         }
       }
     }
-    addSegments(gyri, 0x80d1cb, 0.34);
-    addSegments(sulci, 0x246b7a, 0.31);
-    // Canais anatômicos: sulco central e fissura lateral, acompanhando o relevo.
-    const majorSulci = [];
-    for (const side of [-1,1]) {
-      let previous = null;
-      for (let i=0;i<=62;i++) {
-        const v = 0.76 - 1.24*i/62;
-        const theta = Math.asin(clamp(0.10+0.14*v,-0.9,0.9));
-        const p = brainSurface(side,v,theta);
-        if (previous) majorSulci.push(previous.x,previous.y,previous.z,p.x,p.y,p.z);
-        previous=p;
-      }
-      previous=null;
-      for (let i=0;i<=65;i++) {
-        const theta = -1.05 + 2.12*i/65;
-        const v = -0.27 - 0.10*Math.sin(theta);
-        const p = brainSurface(side,v,theta);
-        if (previous) majorSulci.push(previous.x,previous.y,previous.z,p.x,p.y,p.z);
-        previous=p;
-      }
-    }
-    addSegments(majorSulci,0x2d8f9d,0.39);
-
-    // Ramificações/dendritos curtos saem de neurônios selecionados.
-    for (let i = 0; i < neurons.length; i += compact ? 13 : 12) {
-      const p = neurons[i];
-      const normal = new THREE.Vector3(p.x, p.y*.92, p.z).normalize();
-      let tangent = new THREE.Vector3(rng()-.5, rng()-.5, rng()-.5);
-      tangent.addScaledVector(normal, -normal.dot(tangent)).normalize();
-      const mid = new THREE.Vector3(p.x,p.y,p.z).addScaledVector(tangent,.046).addScaledVector(normal,.017);
-      const end = mid.clone().addScaledVector(tangent,.035).addScaledVector(normal,.013);
-      dendrites.push(p.x,p.y,p.z,mid.x,mid.y,mid.z, mid.x,mid.y,mid.z,end.x,end.y,end.z);
-      if (rng() < 0.45) {
-        const branch = mid.clone().addScaledVector(tangent,.022).add(new THREE.Vector3(0,.025,-.023));
-        dendrites.push(mid.x,mid.y,mid.z,branch.x,branch.y,branch.z);
-      }
-    }
-    addSegments(dendrites, 0x83c8b7, 0.37);
-
-    // Sem feixes pendentes: o volume inferior é representado pelo cerebelo.
-    return edges;
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+    g.setIndex(indices);
+    g.computeBoundingBox();
+    // Mantém o cérebro inteiro centralizado, incluindo o tronco.
+    const center=g.boundingBox.getCenter(new THREE.Vector3());
+    g.translate(-center.x,-center.y,-center.z);
+    g.computeBoundingSphere();
+    return g;
   }
-
-  // Uma malha real dá volume ao cérebro; as partículas ficam sobre a pele.
-  // Nível de detalhe mais baixo preserva desempenho em aparelhos modestos.
-  // Sem malhas sólidas: todo o cérebro é definido exclusivamente pelos
-  // pontos neurais e pelas linhas de conexão criadas abaixo.
-  // O fundo é transparente e mantém a composição escura do hero.
-
-  function makeNeurons() {
-    const xyz = [], sizes = [], alphas = [], colors = [];
-    const palette = [0x3a8498,0x56a7b3,0x78bbd2,0x83c8b7,0xa3d7d4].map(c => new THREE.Color(c));
-    neurons.forEach(p => {
-      xyz.push(p.x,p.y,p.z);
-      const c = palette[Math.floor(rng()*palette.length)];
-      colors.push(c.r,c.g,c.b);
-      sizes.push(rng()<.08 ? 5.8 : 2.2+rng()*2.1);
-      alphas.push(.60+rng()*.35);
-    });
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
-    geometry.setAttribute('aSize',new THREE.Float32BufferAttribute(sizes,1));
-    geometry.setAttribute('aAlpha',new THREE.Float32BufferAttribute(alphas,1));
-    geometry.setAttribute('aColor',new THREE.Float32BufferAttribute(colors,3));
-    nodeMaterial = pointMaterial();
-    const points = new THREE.Points(geometry,nodeMaterial);
-    points.frustumCulled = false;
-    brain.add(points);
+  function resize(){
+    if(!renderer||!camera)return;
+    const w=holder.clientWidth,h=holder.clientHeight;if(w<2||h<2)return;
+    const r=brain.userData.radius||2;
+    const aspect=w/h,halfHeight=Math.max(r*1.32,r*1.32/aspect);
+    camera.left=-halfHeight*aspect;camera.right=halfHeight*aspect;
+    camera.top=halfHeight;camera.bottom=-halfHeight;
+    camera.updateProjectionMatrix();renderer.setSize(w,h,false);
   }
-
-  function makePulses(edges) {
-    const count = compact ? 16 : 30;
-    const positions = new Float32Array(count*3*3);
-    const sizes = new Float32Array(count*3);
-    const alphas = new Float32Array(count*3);
-    const colors = new Float32Array(count*3*3);
-    const cols = [0xa1e1de,0x83c8b7,0x8ed4de].map(c => new THREE.Color(c));
-    pulses = [];
-    for (let i = 0; i < count; i++) {
-      const [a,b] = edges[Math.floor(rng()*edges.length)];
-      pulses.push({ a,b,t:rng(),delay:rng()*6,speed:.13+rng()*.20,intensity:.52+rng()*.40 });
-      const col = cols[Math.floor(rng()*cols.length)];
-      for (let j = 0; j < 3; j++) {
-        const idx = 3*i+j;
-        sizes[idx] = j===0 ? 7.8 : j===1 ? 5.5 : 3.4;
-        colors[idx*3] = col.r; colors[idx*3+1] = col.g; colors[idx*3+2] = col.b;
-        positions[idx*3] = 100; positions[idx*3+1] = 100; positions[idx*3+2] = 100;
-      }
-    }
-    pulseGeometry = new THREE.BufferGeometry();
-    pulseGeometry.setAttribute('position',new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));
-    pulseGeometry.setAttribute('aSize',new THREE.BufferAttribute(sizes,1));
-    pulseGeometry.setAttribute('aAlpha',new THREE.BufferAttribute(alphas,1).setUsage(THREE.DynamicDrawUsage));
-    pulseGeometry.setAttribute('aColor',new THREE.BufferAttribute(colors,3));
-    pulseMaterial = pointMaterial();
-    const points = new THREE.Points(pulseGeometry,pulseMaterial);
-    points.frustumCulled = false;
-    brain.add(points);
+  let last=0;
+  function tick(now){
+    frame=0;
+    if(!visible||document.hidden||dead)return;
+    const dt=Math.min((now-last)/1000||.016,.05);last=now;
+    const k=1-Math.exp(-3*dt);
+    smooth.x+=( (pointer.active?pointer.x:0)-smooth.x)*k;
+    smooth.y+=( (pointer.active?pointer.y:0)-smooth.y)*k;
+    brain.rotation.y+=(-.28+smooth.x*.30-brain.rotation.y)*k;
+    brain.rotation.x+=(.08-smooth.y*.19-brain.rotation.x)*k;
+    brain.position.y=Math.sin(now*.0007)*.025;
+    renderer.render(scene,camera);
+    holder.classList.add('is-webgl-ready');
+    frame=requestAnimationFrame(tick);
   }
-
-  function updatePulses(dt) {
-    if (!pulseGeometry) return;
-    const pBuffer = pulseGeometry.attributes.position.array;
-    const alpha = pulseGeometry.attributes.aAlpha.array;
-    for (let i = 0; i < pulses.length; i++) {
-      const pulse = pulses[i];
-      if (pulse.delay>0) pulse.delay = Math.max(0,pulse.delay-dt);
-      else {
-        const a = neurons[pulse.a], b = neurons[pulse.b];
-        const length = Math.max(.045, Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z));
-        pulse.t += (pulse.speed*dt)/length;
-        if (pulse.t >= 1) {
-          const options = neighbors[pulse.b].filter(id => id!==pulse.a);
-          const next = options.length ? options[Math.floor(rng()*options.length)] : pulse.a;
-          pulse.a = pulse.b; pulse.b = next; pulse.t = 0;
-          if (rng()<.34) pulse.delay = .3+rng()*2.4;
-        }
-      }
-      const a = neurons[pulse.a], b = neurons[pulse.b];
-      for (let j = 0; j < 3; j++) {
-        const idx = i*3+j;
-        const off = idx*3;
-        const t = clamp(pulse.t-j*.12,0,1);
-        const xx = a.x+(b.x-a.x)*t;
-        const yy = a.y+(b.y-a.y)*t;
-        const zz = a.z+(b.z-a.z)*t;
-        pBuffer[off] = xx; pBuffer[off+1] = yy; pBuffer[off+2] = zz;
-        const ramp = Math.max(0,Math.min(1,pulse.t*8,(1-pulse.t)*8));
-        alpha[idx] = (pulse.delay>0 || (j>0 && pulse.t<j*.12)) ? 0
-          : pulse.intensity * [1,.26,.09][j] * ramp;
-      }
-    }
-    pulseGeometry.attributes.position.needsUpdate = true;
-    pulseGeometry.attributes.aAlpha.needsUpdate = true;
+  function start(){if(started&&visible&&!document.hidden&&!frame&&!dead){last=0;frame=requestAnimationFrame(tick);}}
+  function stop(){if(frame)cancelAnimationFrame(frame);frame=0;}
+  function move(e){
+    if(e.pointerType==='touch')return;
+    const r=hero.getBoundingClientRect();
+    pointer.x=clamp((e.clientX-r.left)/r.width*2-1,-1,1);
+    pointer.y=clamp((e.clientY-r.top)/r.height*2-1,-1,1);
+    pointer.active=true;
   }
-
-  function resize() {
-    if (!renderer || !camera || !holder.isConnected) return;
-    const w = Math.round(holder.clientWidth), h = Math.round(holder.clientHeight);
-    if (w<2 || h<2) return;
-    // Enquadramento ortográfico que preserva proporção e evita cortes laterais.
-    const aspect = w/h;
-    const viewportHeight = Math.max(2.92,3.03/aspect);
-    camera.left = -viewportHeight*aspect/2;
-    camera.right = viewportHeight*aspect/2;
-    camera.top = viewportHeight/2;
-    camera.bottom = -viewportHeight/2;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w,h,false);
-    if (nodeMaterial) nodeMaterial.uniforms.uDpr.value = pxRatio;
-    if (pulseMaterial) pulseMaterial.uniforms.uDpr.value = pxRatio;
-  }
-
-  function onPointerMove(event) {
-    if (event.pointerType==='touch') return;
-    const rect = hero.getBoundingClientRect();
-    mouse.x = clamp(((event.clientX-rect.left)/rect.width-.5)*2,-1,1);
-    mouse.y = clamp(((event.clientY-rect.top)/rect.height-.5)*2,-1,1);
-    mouse.active = true;
-  }
-  function onPointerLeave() { mouse.active = false; }
-
-  function renderFrame(ms) {
-    rafId = 0;
-    if (!visible || !created || destroyed || document.hidden) return;
-    const dt = lastFrameMs ? Math.min((ms-lastFrameMs)/1000,.055) : 0;
-    if (compact && lastFrameMs && dt < 1/OPTIONS.maxFPScompact) {
-      rafId = requestAnimationFrame(renderFrame);
-      return;
-    }
-    lastFrameMs = ms;
-    elapsed += dt;
-    const k = 1-Math.exp(-OPTIONS.mouseSmoothing*dt);
-    mouse.smoothedX += ((mouse.active?mouse.x:0)-mouse.smoothedX)*k;
-    mouse.smoothedY += ((mouse.active?mouse.y:0)-mouse.smoothedY)*k;
-    brain.rotation.y = -.48 + elapsed*OPTIONS.spinRadiansPerSecond + mouse.smoothedX*.31;
-    brain.rotation.x = -.13 - mouse.smoothedY*.20 + .021*Math.sin(elapsed*.43);
-    brain.rotation.z = .018*Math.sin(elapsed*.32);
-    brain.position.y = .023*Math.sin(elapsed*.76);
-    updatePulses(dt);
-    try {
-      renderer.render(scene,camera);
-      // Só remove o SVG depois do primeiro frame WebGL bem-sucedido.
-      holder.classList.add('is-webgl-ready');
-    } catch (error) {
-      console.warn('[ICON] Falha ao renderizar cérebro 3D; SVG ativo.',error);
-      holder.classList.remove('is-webgl-ready');
-      visible=false;
-      return;
-    }
-    rafId = requestAnimationFrame(renderFrame);
-  }
-  function start() {
-    if (!created || !visible || document.hidden || rafId) return;
-    lastFrameMs = 0;
-    rafId = requestAnimationFrame(renderFrame);
-  }
-  function stop() { if (rafId) cancelAnimationFrame(rafId); rafId=0; lastFrameMs=0; }
-  function onVisibility() { if (document.hidden) stop(); else start(); }
-
-  function disposeScene() {
-    stop();
-    hero.removeEventListener('pointermove',onPointerMove);
-    hero.removeEventListener('pointerleave',onPointerLeave);
-    document.removeEventListener('visibilitychange',onVisibility);
-    resizeObserver?.disconnect(); intersections?.disconnect();
-    window.removeEventListener('resize',resize);
-    if (brain) brain.traverse(child => {
-      child.geometry?.dispose();
-      if (Array.isArray(child.material)) child.material.forEach(m=>m.dispose());
-      else child.material?.dispose();
-    });
-    renderer?.dispose();
-    canvas?.remove();
-    renderer=null; canvas=null; created=false; destroyed=true;
-    holder.classList.remove('is-webgl-ready');
-  }
-
-  async function initialize() {
-    if (loading || created || destroyed) return;
-    loading=true;
-    try {
-      // Import dinâmico: uma rede bloqueada não impede o restante do site.
-      THREE = await import(OPTIONS.cdn);
-      if (destroyed || !holder.isConnected) return;
-      const test = document.createElement('canvas');
-      if (!test.getContext('webgl2') && !test.getContext('webgl')) throw Error('WebGL não disponível');
-      compact = window.innerWidth < 768 || (navigator.hardwareConcurrency && navigator.hardwareConcurrency<=4)
-        || (navigator.deviceMemory && navigator.deviceMemory<=4);
-      pxRatio = Math.min(devicePixelRatio||1,compact?1.25:OPTIONS.dprMaximum);
-      renderer = new THREE.WebGLRenderer({ alpha:true,antialias:!compact,powerPreference:compact?'low-power':'high-performance' });
-      renderer.setPixelRatio(pxRatio);
+  function leave(){pointer.active=false;}
+  async function init(){
+    if(started||dead)return;
+    started=true;
+    try{
+      THREE=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
+      if(dead||!holder.isConnected)return;
+      renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+      renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
       renderer.setClearColor(0x000000,0);
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      canvas = renderer.domElement;
+      const canvas=renderer.domElement;
       canvas.setAttribute('aria-hidden','true');
-      canvas.setAttribute('role','presentation');
-      canvas.addEventListener('webglcontextlost',e=>{
-        e.preventDefault(); stop(); holder.classList.remove('is-webgl-ready');
-      });
-      canvas.addEventListener('webglcontextrestored',()=>{ resize(); start(); });
+      canvas.style.pointerEvents='none';
+      canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();holder.classList.remove('is-webgl-ready');});
+      canvas.addEventListener('webglcontextrestored',()=>{resize();start();});
       holder.appendChild(canvas);
-      scene = new THREE.Scene();
-      camera = new THREE.OrthographicCamera(-1.4,1.4,1.4,-1.4,.1,20);
-      camera.position.set(0,0,6);
-      camera.lookAt(0,0,0);
-      brain = new THREE.Group();
-      scene.add(brain);
-      // Rede neural transparente, sem qualquer Mesh ou superfície preenchida.
-      const edges = makeNetwork(compact?OPTIONS.compactNodesPerHemisphere:OPTIONS.fullNodesPerHemisphere);
-      makeNeurons();
-      makePulses(edges);
+      scene=new THREE.Scene();brain=new THREE.Group();scene.add(brain);
+      const g=geometry();
+      const lineMaterial=new THREE.LineBasicMaterial({color:0xaeefff,transparent:true,opacity:.49,depthWrite:false});
+      const pointMaterial=new THREE.PointsMaterial({color:0xd6ffff,size:.033,sizeAttenuation:true,transparent:true,opacity:.94});
+      brain.add(new THREE.LineSegments(new THREE.WireframeGeometry(g),lineMaterial),new THREE.Points(g,pointMaterial));
+      brain.userData.radius=g.boundingSphere.radius;
+      camera=new THREE.OrthographicCamera(-2,2,2,-2,.1,30);
+      camera.position.set(0,0,8);camera.lookAt(0,0,0);
       resize();
-      if ('ResizeObserver' in window) {
-        resizeObserver = new ResizeObserver(resize);
-        resizeObserver.observe(holder);
-      } else window.addEventListener('resize',resize,{passive:true});
-      hero.addEventListener('pointermove',onPointerMove,{passive:true});
-      hero.addEventListener('pointerleave',onPointerLeave);
-      document.addEventListener('visibilitychange',onVisibility);
-      created=true;
+      resizeObserver=new ResizeObserver(resize);resizeObserver.observe(holder);
+      hero.addEventListener('pointermove',move,{passive:true});
+      hero.addEventListener('pointerleave',leave);
+      document.addEventListener('visibilitychange',visibility);
       start();
-    } catch (e) {
-      console.warn('[ICON] Exibindo ilustração alternativa. WebGL/Three.js indisponível:',e);
-      holder.classList.remove('is-webgl-ready');
-      if (renderer) disposeScene();
-    } finally {
-      loading=false;
-    }
+    }catch(err){console.warn('[ICON] Cérebro 3D indisponível; fallback SVG.',err);holder.classList.remove('is-webgl-ready');}
   }
-
-  // Renderiza somente quando o HERO está na área visível.
-  if ('IntersectionObserver' in window) {
-    intersections = new IntersectionObserver(entries=>{
-      visible=entries.some(e=>e.isIntersecting);
-      if (visible) { if (!created) initialize(); else start(); }
-      else stop();
-    },{rootMargin:'100px 0px 100px 0px',threshold:0});
-    intersections.observe(hero);
-  } else { visible=true; initialize(); }
-
-  // Navegação bfcache / descarte da página: sem frames órfãos ou listeners.
-  window.addEventListener('pagehide',e=>{ if (e.persisted) stop(); else disposeScene(); });
-  window.addEventListener('pageshow',e=>{ if (e.persisted) start(); });
+  function visibility(){if(document.hidden)stop();else start();}
+  function cleanup(){
+    dead=true;stop();observer?.disconnect();resizeObserver?.disconnect();
+    hero.removeEventListener('pointermove',move);hero.removeEventListener('pointerleave',leave);
+    document.removeEventListener('visibilitychange',visibility);
+    brain?.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
+    renderer?.dispose();
+  }
+  observer=new IntersectionObserver(entries=>{
+    visible=entries.some(e=>e.isIntersecting);
+    if(visible){if(!started)init();else start();}else stop();
+  },{rootMargin:'100px 0px',threshold:0});
+  observer.observe(hero);
+  window.addEventListener('pagehide',cleanup,{once:true});
 })();
