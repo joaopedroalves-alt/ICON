@@ -1,0 +1,367 @@
+/* ICON — compatibilidade visual do tema escuro | 2026-12-03
+   Carregado depois de icon.css (e secretaria-ui.css), apenas nos dashboards.
+   As regras existem somente quando body.if-dark; o modo claro não muda. */
+
+body.icon-dashboard.if-dark {
+  --dark-control:#153848;
+  --dark-control-border:#486d7c;
+  --dark-panel:#193b4a;
+  --dark-elevated:#214858;
+  --dark-text:#eff8fa;
+  --dark-muted:#bfd5dc;
+  --dark-accent:#8ed5e4;
+  accent-color:#78bbd2;
+}
+body.icon-dashboard.if-dark :is(input,select,textarea) {
+  box-sizing:border-box;
+  min-width:0;
+  max-width:100%;
+  color-scheme:dark;
+  caret-color:#b9e8ef;
+}
+body.icon-dashboard.if-dark :is(
+  .toolbar,.table-toolbar,.table-tools,.appointment-tools,.agenda-controls,
+  .room-toolbar,.report-filters,.notification-toolbar,.filter-row
+) {
+  min-width:0;
+  max-width:100%;
+}
+body.icon-dashboard.if-dark :is(
+  .toolbar,.table-toolbar,.table-tools,.appointment-tools,.agenda-controls,
+  .room-toolbar
+) > :is(label,div,form,select) {
+  min-width:0;
+}
+body.icon-dashboard.if-dark :is(input,textarea)::placeholder {
+  color:#b7cfd7 !important;
+  opacity:1;
+}
+/* Os ícones e o estado de foco não podem desaparecer em um campo escuro. */
+body.icon-dashboard.if-dark :is(
+  .filter-search,.global-search,.search,.search-field,.select-filter
+) :is(svg,.ico) {
+  color:#a8d4e1 !important;
+  opacity:1;
+}
+body.icon-dashboard.if-dark :is(
+  .filter-search,.global-search,.search,.search-field,.select-filter
+):focus-within {
+  border-color:#78bbd2 !important;
+  box-shadow:0 0 0 2px rgba(120,187,210,.19);
+}
+body.icon-dashboard.if-dark :is(
+  input,select,textarea
+):focus-visible {
+  border-color:#78bbd2 !important;
+  outline:2px solid rgba(120,187,210,.55) !important;
+  outline-offset:1px;
+}
+
+/* Administrador e Profissional: a borda pertence à busca, não ao input interno.
+   Mantém o comportamento expansível da busca no cabeçalho móvel. */
+body.icon-dashboard.if-dark :is(.global-search,.filter-search) {
+  background:#153848 !important;
+  border-color:#486d7c !important;
+  color:#eff8fa !important;
+  min-width:0;
+}
+body.icon-dashboard.if-dark :is(.global-search,.filter-search) input {
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  color:#eff8fa !important;
+  font:inherit;
+  min-width:0;
+  max-width:100%;
+  outline:0 !important;
+}
+body.icon-dashboard.if-dark :is(.global-search,.filter-search) input:focus-visible {
+  outline:0 !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+body.icon-dashboard.if-dark :is(.global-search,.filter-search):focus-within {
+  background:#1c4556 !important;
+  border-color:#78bbd2 !important;
+}
+body.icon-dashboard.if-dark .global-search kbd {
+  color:#b7cfd7 !important;
+  background:transparent;
+}
+/* Médico e Secretaria: o ícone é absoluto; não criar outro contorno no label. */
+body.icon-page-medico.if-dark .search-field,
+body.icon-page-secretario.if-dark .search-field {
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  min-width:0;
+}
+body.icon-page-medico.if-dark .search-field input,
+body.icon-page-secretario.if-dark .search-field input {
+  display:block;
+  min-width:0;
+  max-width:100%;
+  width:100%;
+  background:#153848 !important;
+  border:1px solid #486d7c !important;
+  color:#eff8fa !important;
+  box-shadow:none;
+}
+body.icon-page-medico.if-dark .search-field input:focus,
+body.icon-page-secretario.if-dark .search-field input:focus {
+  background:#1c4556 !important;
+  border-color:#78bbd2 !important;
+  box-shadow:0 0 0 2px rgba(120,187,210,.19) !important;
+}
+/* Paciente: a busca é um label flex, mantendo apenas uma superfície. */
+body.icon-page-paciente.if-dark label.search {
+  min-width:0;
+  max-width:100%;
+  background:#153848 !important;
+  border:1px solid #486d7c !important;
+  color:#c4dae1 !important;
+}
+body.icon-page-paciente.if-dark label.search:focus-within {
+  border-color:#78bbd2 !important;
+  background:#1c4556 !important;
+}
+body.icon-page-paciente.if-dark label.search input {
+  flex:1;
+  min-width:0;
+  max-width:100%;
+  background:transparent !important;
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+  color:#eff8fa !important;
+}
+body.icon-page-paciente.if-dark label.search input:focus-visible {
+  border:0 !important;
+  outline:0 !important;
+}
+/* Filtros: um único controle, setas visíveis e opções nativas legíveis. */
+body.icon-page-admin.if-dark .select-filter {
+  min-width:0;
+  max-width:100%;
+  background:#153848 !important;
+  border-color:#486d7c !important;
+  color:#eff8fa !important;
+}
+body.icon-page-admin.if-dark .select-filter select {
+  flex:1 1 auto;
+  min-width:0;
+  max-width:100%;
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  color:#eff8fa !important;
+  color-scheme:dark;
+  outline:0 !important;
+}
+body.icon-page-admin.if-dark .select-filter:focus-within {
+  background:#1c4556 !important;
+  border-color:#78bbd2 !important;
+}
+body.icon-page-secretario.if-dark .select-wrap,
+body.icon-page-secretario.if-dark .small-select-label {
+  min-width:0;
+  max-width:100%;
+  color:#bed5dd !important;
+}
+body.icon-page-secretario.if-dark .select-wrap select,
+body.icon-page-secretario.if-dark .small-select-label select {
+  min-width:0;
+  max-width:100%;
+  background:#153848 !important;
+  border-color:#486d7c !important;
+  color:#eff8fa !important;
+  color-scheme:dark;
+}
+body.icon-page-secretario.if-dark .select-wrap > svg {
+  color:#b9d9e8 !important;
+  pointer-events:none;
+}
+body.icon-page-secretario.if-dark .date-filter,
+body.icon-page-secretario.if-dark .room-toolbar label {
+  color:#c3d7de !important;
+}
+body.icon-page-secretario.if-dark :is(.date-filter input,.room-toolbar input) {
+  background:#153848 !important;
+  border-color:#486d7c !important;
+  color:#eff8fa !important;
+}
+body.icon-page-paciente.if-dark :is(select.select,select.input) {
+  background:#153848 !important;
+  border-color:#486d7c !important;
+  color:#eff8fa !important;
+}
+body.icon-dashboard.if-dark :is(select,option,optgroup) {
+  color-scheme:dark;
+}
+body.icon-dashboard.if-dark select option,
+body.icon-dashboard.if-dark select optgroup {
+  background:#173a4a !important;
+  color:#eff8fa !important;
+}
+body.icon-dashboard.if-dark :is(input[type="date"],input[type="time"],input[type="datetime-local"]) {
+  color-scheme:dark;
+  background:#153848 !important;
+  border-color:#486d7c !important;
+  color:#eff8fa !important;
+}
+body.icon-dashboard.if-dark :is(input[type="date"],input[type="time"],input[type="datetime-local"])::-webkit-calendar-picker-indicator {
+  opacity:.85;
+  cursor:pointer;
+}
+/* Busca e filtros em telas estreitas não forçam largura maior que o contêiner. */
+@media(max-width:720px) {
+  body.icon-dashboard.if-dark :is(
+    .filter-search,.select-filter,.search-field,.search,.select-wrap
+  ) {
+    max-width:100%;
+  }
+  body.icon-page-secretario.if-dark .table-tools > .search-field {
+    flex:1 1 100%;
+  }
+  body.icon-page-paciente.if-dark .toolbar > label.search {
+    flex-basis:100%;
+    width:100%;
+  }
+}
+
+/* Popovers de notificações: superfície escura uniforme, altura limitada, conteúdo
+   rolável e títulos/textos que não desaparecem no hover. */
+body.icon-dashboard.if-dark :is(.notification-popover,.notify-pop) {
+  background:#193b4a !important;
+  color:#eff8fa !important;
+  border-color:#456b79 !important;
+  max-width:calc(100vw - 20px);
+  max-height:min(70dvh,560px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+body.icon-dashboard.if-dark :is(
+  .popover-head,.pop-head,.notification-head,.notification-footer,.popover-footer,.pop-foot
+) {
+  background:#214858 !important;
+  color:#eff8fa !important;
+  border-color:#426775 !important;
+}
+body.icon-dashboard.if-dark :is(
+  .popover-item,.pop-item,.notification-row,.notification-card
+) {
+  background:#193b4a !important;
+  color:#eff8fa !important;
+  border-color:#345b69 !important;
+}
+body.icon-dashboard.if-dark :is(
+  .popover-item,.pop-item,.notification-row,.notification-card
+) :is(strong,b) {
+  color:#eff8fa !important;
+}
+body.icon-dashboard.if-dark :is(
+  .popover-item,.pop-item,.notification-row,.notification-card
+) :is(p,small) {
+  color:#c3d8de !important;
+}
+body.icon-dashboard.if-dark :is(
+  .popover-item,.pop-item,.notification-row,.notification-card
+):hover {
+  background:#265369 !important;
+  color:#f2f9fc !important;
+}
+body.icon-dashboard.if-dark :is(.popover-empty,.pop-empty,.empty-note) {
+  color:#bed3dc !important;
+}
+body.icon-dashboard.if-dark :is(.popover-icon,.pop-item .ico) {
+  color:#a8d9e1 !important;
+}
+body.icon-page-paciente.if-dark .pop-list {
+  max-height:min(55dvh,430px);
+  overflow:auto;
+}
+
+/* Modais e formulários: documentos, painéis internos e rótulos. */
+body.icon-dashboard.if-dark :is(.app-dialog,.app-modal,.modal,#if-dialog) {
+  background:#193b4a !important;
+  border-color:#426775 !important;
+  color:#eff8fa !important;
+}
+body.icon-dashboard.if-dark :is(
+  .dialog-head,.dialog-header,.modal-head,.modal-foot,
+  .modal-content,.dialog-body,.app-modal-content
+) {
+  border-color:#426775 !important;
+  color:#e6f3f6 !important;
+}
+body.icon-dashboard.if-dark :is(
+  .dialog-head,.dialog-header,.modal-head,.modal-content,.dialog-body
+) :is(h2,h3,h4,strong,label,legend) {
+  color:#eff8fa !important;
+}
+body.icon-dashboard.if-dark :is(
+  .dialog-body,.modal-content,.app-modal-content
+) :is(p,small,.hint,.subtitle,.description) {
+  color:#bed3dc !important;
+}
+body.icon-page-paciente.if-dark :is(.doc-preview,.detail-item) {
+  background:#1b4051 !important;
+  border-color:#426b7a !important;
+  color:#e6f3f6 !important;
+}
+body.icon-page-paciente.if-dark .doc-preview strong {
+  color:#eff8fa !important;
+}
+body.icon-dashboard.if-dark :is(
+  .field,.form-grid,.field-grid,.profile-form
+) :is(label,legend,.field>span) {
+  color:#d7e7ed !important;
+}
+body.icon-dashboard.if-dark :is(
+  .field,.form-grid,.field-grid,.profile-form
+) :is(.hint,small,.helper-text) {
+  color:#bcd3dc !important;
+}
+body.icon-dashboard.if-dark :is(
+  .notice,.form-info,.subtle-notice,.modal-summary,.record-note,.empty-state
+) {
+  background:#1d4352 !important;
+  border-color:#416a78 !important;
+  color:#e4f2f6 !important;
+}
+body.icon-dashboard.if-dark :is(.toast-region,.toast,#if-toast) {
+  color:#f3fafb;
+}
+/* Modal do Paciente, implementado sem dialog nativo, precisa acompanhar o tema. */
+body.icon-page-paciente.if-dark .modal-layer {
+  background:rgba(3,18,29,.77) !important;
+}
+body.icon-page-paciente.if-dark .modal {
+  background:#193b4a !important;
+  border-color:#426775 !important;
+}
+body.icon-page-paciente.if-dark .modal-foot {
+  background:#193b4a !important;
+  border-color:#426775 !important;
+}
+
+/* Prioriza o foco por teclado, sem flash branco no hover de tabelas e botões.
+   Status críticos continuam com cores próprias do tema. */
+body.icon-dashboard.if-dark :is(.toolbar,.table-tools,.table-toolbar) :is(
+  button:not(:disabled),a,select
+):focus-visible {
+  outline:2px solid #78bbd2 !important;
+  outline-offset:2px;
+}
+body.icon-dashboard.if-dark :is(
+  .data-table,.table-scroll,.table-panel
+) tbody tr:hover > :is(td,th) {
+  background:#234959 !important;
+  color:#eff8fa !important;
+}
+@media(prefers-reduced-motion:reduce) {
+  body.icon-dashboard.if-dark :is(.global-search,.filter-search,.search-field,.search) {
+    transition:none !important;
+  }
+}
