@@ -9,7 +9,7 @@
 
   function geometry(){
     // Superfície fundida: hemisférios, região temporal, cerebelo e tronco.
-    const nx=11,ny=10,nz=13,lo=[-1.65,-1.62,-1.95],hi=[1.65,1.36,1.90];
+    const nx=16,ny=10,nz=13,lo=[-1.65,-1.62,-1.95],hi=[1.65,1.36,1.90];
     const steps=[(hi[0]-lo[0])/nx,(hi[1]-lo[1])/ny,(hi[2]-lo[2])/nz];
     const oval=(x,y,z,cx,cy,cz,rx,ry,rz)=>
       (Math.hypot((x-cx)/rx,(y-cy)/ry,(z-cz)/rz)-1)*Math.min(rx,ry,rz);
@@ -26,7 +26,13 @@
       d=smin(d,oval(x,y,z,0,-.88,-.62,.32,.33,.43),.32);
       d=smin(d,oval(x,y,z,0,-1.23,-.46,.16,.34,.20),.20);
       const mask=clamp((y+.62)*2.2,0,1);
-      const groove=Math.exp(-x*x/.012)*clamp((y-.56)*3.6,0,1)*clamp((z+1.2)*2.3,0,1)*.13;
+      // Fissura longitudinal real: subtrai uma fenda estreita da porção
+      // superior do volume, mantendo conexão orgânica na base.
+      const fissureWidth=.105+.045*clamp((y+.04)*1.2,0,1);
+      const fissure=Math.max(Math.abs(x)-fissureWidth,-.12-y,Math.abs(z)-1.40);
+      d=Math.max(d,-fissure);
+      // Suaviza visualmente os lábios da fissura nos dois hemisférios.
+      const groove=Math.exp(-x*x/.055)*clamp((y+.02)*2,0,1)*.035;
       const folds=(Math.sin(z*12+y*10+Math.sin(x*5)*1.8)*Math.cos(x*12-y*6)*.025+
           Math.sin(z*20-x*7+y*3)*.012+Math.cos(x*17+z*8-y*11)*.011)*mask;
       return d+groove+folds+Math.sin(y*33+z*3)*.010*(1-mask)*clamp((-z-.34)*2.8,0,1);
