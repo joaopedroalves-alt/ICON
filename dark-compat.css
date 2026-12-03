@@ -414,3 +414,19 @@ body.icon-dashboard.if-dark :is(.notification-popover,.notify-pop)
   background:#265369 !important;
   color:#f2f9fc !important;
 }
+
+
+/* ICON | estados de avisos não lidos preservados no tema escuro. */
+body.icon-dashboard.if-dark :is(
+  .pop-item.unread,.popover-item.unread,.notification-card.unread,
+  .notification-row:not(.is-read)
+) {
+  background:#234b5c !important;
+  border-color:#477181 !important;
+}
+body.icon-dashboard.if-dark :is(
+  .pop-item.unread,.popover-item.unread,.notification-card.unread,
+  .notification-row:not(.is-read)
+):hover {
+  background:#2a586d !important;
+}
