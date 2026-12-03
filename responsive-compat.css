@@ -1,0 +1,527 @@
+/* ICON | Revisão de responsividade — 03/12/2026
+   Carregar depois de icon.css, secretaria-ui.css e dark-compat.css.
+   Ajustes estruturais para viewport estreito, intermediário, ultrawide e altura baixa.
+   Não escondemos tabelas ou conteúdo: componentes largos rolam na própria área. */
+
+/* I. Contêineres flex/grid nunca devem exigir largura extra para seus filhos. */
+html:has(> body.icon-page-paciente),
+html:has(> body.icon-page-secretario) {
+  min-width:0;
+}
+body.icon-page-paciente,
+body.icon-page-secretario {
+  min-width:0;
+}
+body.icon-page-home,
+body.icon-dashboard {
+  max-width:100%;
+}
+body.icon-page-home :is(img,video,iframe),
+body.icon-dashboard :is(img,video,iframe) {
+  max-width:100%;
+}
+body.icon-page-home :is(
+  .wrap,.hero-inner,.hero-copy,.hero-visual,.section-intro,
+  .specialty-grid,.service-grid,.team-grid,.method-grid,.contact-grid,
+  .faq-grid,.footer-main,.portal-auth,.portal-auth-panel,
+  .portal-auth-intro,.portal-register-grid
+) {
+  min-width:0;
+}
+body.icon-dashboard :is(
+  .page-column,.main-column,.app-column,.app-main,
+  .main-content,.content,#page-content,
+  .page-heading,.page-header,.overview-intro,.panel,.surface,.card,
+  .table-panel,.data-table-wrap,.dashboard-grid,.overview-grid,
+  .reports-grid,.metrics-grid,.grid-2,.grid-3,.grid-4,
+  .grid-two,.doctor-grid,.professional-grid,.rooms-grid,
+  .toolbar,.table-toolbar,.table-tools,.appointment-tools,
+  .agenda-controls,.room-toolbar,.topbar
+) {
+  min-width:0;
+  max-width:100%;
+}
+body.icon-dashboard :is(
+  .page-heading,.page-header,.overview-intro,.panel-head,.surface-header,
+  .metric-card,.stat-card,.professional-card,.room-card,.card,
+  .appointment-identity,.list-main,.table-person,.confirmation-info
+) :is(h1,h2,h3,h4,p,strong,small) {
+  overflow-wrap:break-word;
+}
+/* URLs, nomes extensos e códigos alfanuméricos não empurram os cards. */
+body.icon-dashboard :is(
+  .table-person,.list-main,.card-body,.detail-item,.notification-card,
+  .popover-item,.pop-item,.field,.form-grid,.modal-content,.dialog-body
+) {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+body.icon-dashboard :is(input,textarea,select) {
+  box-sizing:border-box;
+  min-width:0;
+  max-width:100%;
+}
+
+/* II. Dados tabulares e agendas preservados em rolagem horizontal interna. */
+body.icon-dashboard :is(
+  .table-scroll,.data-table-wrap,.week-scroll,.week-scroller,
+  .calendar-scroll
+) {
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+}
+body.icon-dashboard :is(
+  .table-scroll,.data-table-wrap,.week-scroll,.week-scroller,
+  .calendar-scroll
+):focus-visible {
+  outline:2px solid #78bbd2;
+  outline-offset:2px;
+}
+body.icon-page-admin .calendar-scroll {
+  border-top:1px solid var(--line,#e2e9e7);
+}
+body.icon-page-admin .calendar-scroll .calendar-grid {
+  width:100%;
+  min-width:1050px;
+  max-width:none;
+  overflow:visible;
+}
+body.icon-page-admin .appointment-panel {
+  min-width:0;
+  max-width:100%;
+}
+body.icon-page-medico .week-scroll .week-grid,
+body.icon-page-secretario .week-scroller .week-grid {
+  max-width:none;
+}
+body.icon-dashboard :is(.table-toolbar,.table-tools,.appointment-tools)
+  > :is(.filter-search,.search-field,.select-filter,.select-wrap,.date-filter) {
+  min-width:0;
+  max-width:100%;
+}
+body.icon-dashboard :is(.filter-search,.search-field,.search,.global-search) input {
+  min-width:0;
+}
+body.icon-page-secretario .table-tools .search-field {
+  min-width:0;
+}
+body.icon-page-paciente .toolbar > .search {
+  min-width:0;
+}
+
+/* III. Fluxo Integrado: conteúdo legível e barra de atalhos sem ocultar ações. */
+body.icon-dashboard .if-bar {
+  box-sizing:border-box;
+  max-width:100%;
+  flex-wrap:wrap;
+}
+body.icon-dashboard .if-bar > div {
+  min-width:0;
+  flex:1 1 210px;
+  overflow-wrap:anywhere;
+}
+body.icon-dashboard .if-bar > button {
+  flex:0 0 auto;
+  max-width:100%;
+}
+body.icon-dashboard .if-dock {
+  box-sizing:border-box;
+  max-width:calc(100vw - 16px);
+}
+body.icon-dashboard .if-dock button {
+  min-width:0;
+}
+body.icon-dashboard #if-dialog {
+  box-sizing:border-box;
+  max-width:calc(100vw - 20px);
+  max-height:calc(100dvh - 20px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+body.icon-dashboard :is(.if-grid,.if-metrics,.if-tabs,.if-head,.if-body) {
+  min-width:0;
+}
+body.icon-dashboard :is(.if-grid,.if-metrics) > * {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+/* IV. Sobreposições e diálogos: rolar por dentro, nunca fora da tela. */
+body.icon-dashboard :is(.app-dialog,.app-modal,.modal) {
+  box-sizing:border-box;
+  max-width:calc(100vw - 20px);
+  max-height:calc(100dvh - 20px);
+}
+body.icon-page-home .portal-auth-dialog {
+  box-sizing:border-box;
+  max-width:calc(100vw - 20px);
+  max-height:calc(100dvh - 20px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+body.icon-page-home .portal-auth :is(.portal-auth-intro,.portal-auth-panel) {
+  min-width:0;
+}
+body.icon-page-home .portal-register-grid > * {
+  min-width:0;
+}
+body.icon-page-home .portal-register-steps li {
+  min-width:0;
+  overflow-wrap:break-word;
+}
+body.icon-page-paciente .modal-layer {
+  box-sizing:border-box;
+  padding:10px;
+}
+body.icon-dashboard :is(.dialog-body,.dialog-content,.modal-content,.if-body) {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+
+/* V. Layouts de uma e duas colunas devem poder encolher sem recortes. */
+@media(max-width:1180px) {
+  body.icon-page-admin :is(.overview-grid,.overview-grid.below,.reports-grid) {
+    grid-template-columns:minmax(0,1fr);
+  }
+  body.icon-page-secretario .dashboard-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+@media(max-width:980px) {
+  body.icon-page-home :is(
+    .hero-inner,.method-grid,.contact-grid,.faq-grid,.principles-grid
+  ) {
+    grid-template-columns:minmax(0,1fr);
+  }
+  body.icon-page-home .method-heading {
+    position:static;
+  }
+  body.icon-page-home .nav-mobile:not([hidden]) {
+    max-height:calc(100dvh - 68px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+}
+@media(max-width:900px) {
+  body.icon-dashboard :is(.main-content,.content,#page-content) {
+    min-width:0;
+  }
+  body.icon-dashboard :is(.page-heading,.page-header) > *,
+  body.icon-dashboard :is(.toolbar,.table-toolbar,.table-tools,.appointment-tools) > * {
+    min-width:0;
+  }
+  body.icon-page-paciente .app-main,
+  body.icon-page-medico .main-column {
+    min-width:0;
+  }
+}
+@media(max-width:760px) {
+  body.icon-dashboard :is(.page-heading,.page-header,.overview-intro) {
+    gap:12px;
+  }
+  body.icon-dashboard :is(
+    .table-toolbar,.table-tools,.appointment-tools,.agenda-controls,
+    .room-toolbar,.report-filters,.toolbar
+  ) {
+    flex-wrap:wrap;
+    align-items:stretch;
+    max-width:100%;
+  }
+  body.icon-page-admin .appointment-tools > :is(.filter-search,.select-filter),
+  body.icon-page-secretario .table-tools > :is(.search-field,.select-wrap),
+  body.icon-page-medico .toolbar > .search-field,
+  body.icon-page-paciente .toolbar > .search {
+    flex:1 1 100%;
+    width:100%;
+    max-width:100%;
+  }
+  body.icon-page-paciente .toolbar > select.select {
+    flex:1 1 100%;
+    width:100%;
+    max-width:100%;
+  }
+  body.icon-page-secretario .room-toolbar > label {
+    min-width:0;
+    max-width:100%;
+  }
+  body.icon-dashboard :is(.form-grid,.field-grid) {
+    max-width:100%;
+  }
+}
+@media(max-width:700px) {
+  /* Dock permanece visível, mas não fica sobre o último campo ou botão. */
+  body.icon-dashboard .if-dock {
+    left:8px;
+    right:8px;
+    bottom:max(8px,env(safe-area-inset-bottom));
+    width:auto;
+    max-width:calc(100vw - 16px);
+    gap:3px;
+    padding:5px;
+    flex-wrap:nowrap;
+  }
+  body.icon-dashboard .if-dock button {
+    flex:1 1 0;
+    min-width:0;
+    padding:10px 4px;
+    justify-content:center;
+    white-space:normal;
+    text-align:center;
+    line-height:1.25;
+  }
+  body.icon-dashboard :is(.main-content,.content) {
+    padding-bottom:calc(100px + env(safe-area-inset-bottom));
+  }
+  body.icon-dashboard :is(.app-footer,.footer-note) {
+    padding-bottom:calc(92px + env(safe-area-inset-bottom));
+  }
+  body.icon-dashboard .if-bar {
+    padding:12px 15px;
+    gap:10px;
+  }
+  body.icon-dashboard .if-bar > div {
+    flex:1 1 170px;
+  }
+  body.icon-dashboard .if-bar > button {
+    margin-left:auto;
+  }
+  body.icon-dashboard :is(.notification-popover,.notify-pop) {
+    position:fixed;
+    top:clamp(56px,10dvh,76px);
+    left:10px;
+    right:10px;
+    width:auto;
+    max-width:none;
+    max-height:calc(100dvh - 110px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  body.icon-dashboard :is(.topbar,.topbar-left,.topbar-right,.top-start,.top-end,.top-left,.top-right) {
+    min-width:0;
+  }
+  body.icon-page-paciente .top-label {
+    min-width:0;
+    max-width:clamp(65px,34vw,180px);
+  }
+  body.icon-page-paciente .top-label :is(strong,small) {
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    display:block;
+  }
+  body.icon-page-admin .topbar .global-search:focus-within,
+  body.icon-page-medico .topbar .global-search:focus-within {
+    z-index:65;
+  }
+  body.icon-page-home .portal-auth-dialog {
+    width:min(440px,calc(100vw - 20px));
+  }
+  body.icon-page-home .portal-register-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  body.icon-page-home .portal-register-steps {
+    min-width:0;
+    gap:5px;
+  }
+  body.icon-page-home .portal-register-steps li {
+    min-width:0;
+  }
+}
+@media(max-width:620px) {
+  body.icon-page-home .hero-inner,
+  body.icon-page-home .method-grid,
+  body.icon-page-home .faq-grid,
+  body.icon-page-home .contact-grid,
+  body.icon-page-home .principles-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  body.icon-page-home .hero-visual {
+    max-width:100%;
+    height:clamp(260px,90vw,390px);
+    min-height:0;
+  }
+  body.icon-page-home .specialty-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  body.icon-page-home .service-grid {
+    min-width:0;
+  }
+  body.icon-page-home .section-intro {
+    gap:13px;
+  }
+}
+@media(max-width:520px) {
+  body.icon-page-home .service-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  body.icon-page-home .hero-cta > * {
+    min-width:0;
+    max-width:100%;
+  }
+  body.icon-page-home .portal-auth-intro {
+    min-height:0;
+  }
+  body.icon-page-home .portal-auth-panel {
+    min-height:0;
+  }
+  body.icon-page-home .portal-auth-dialog {
+    border-radius:10px;
+  }
+  body.icon-dashboard :is(.page-heading,.page-header,.overview-intro)
+    :is(h1,h2) {
+    overflow-wrap:break-word;
+  }
+  body.icon-page-secretario .metrics-grid,
+  body.icon-page-medico .grid-4 {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media(max-width:420px) {
+  body.icon-page-home .wrap {
+    width:calc(100% - 28px);
+  }
+  body.icon-page-home .team-grid,
+  body.icon-page-home .footer-main {
+    grid-template-columns:minmax(0,1fr);
+  }
+  body.icon-page-home .footer-main > * {
+    grid-column:auto !important;
+  }
+  body.icon-page-home .team-grid .person {
+    min-width:0;
+  }
+  body.icon-page-home .team-grid .person-art {
+    min-height:150px;
+  }
+  body.icon-page-home .section-heading {
+    font-size:clamp(28px,8.5vw,38px);
+  }
+  body.icon-page-home .portal-register-steps li {
+    font-size:8px;
+    line-height:1.25;
+  }
+  body.icon-page-home .portal-auth-intro {
+    padding:18px;
+  }
+  body.icon-page-home .portal-auth-panel {
+    padding:20px 18px 22px;
+  }
+  body.icon-dashboard :is(.topbar-left,.topbar-right,.top-start,.top-end,.top-left,.top-right) {
+    gap:6px;
+  }
+  body.icon-dashboard :is(.page-heading,.page-header) {
+    flex-wrap:wrap;
+  }
+  body.icon-dashboard :is(.heading-actions,.page-actions) {
+    min-width:0;
+    max-width:100%;
+    flex-wrap:wrap;
+  }
+  body.icon-dashboard :is(.heading-actions,.page-actions) :is(button,a) {
+    min-width:0;
+    max-width:100%;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  body.icon-page-admin .metrics-grid,
+  body.icon-page-secretario .metrics-grid,
+  body.icon-page-medico .grid-4,
+  body.icon-page-admin .report-metrics {
+    grid-template-columns:minmax(0,1fr);
+  }
+  body.icon-page-paciente .feature-layout {
+    grid-template-columns:minmax(0,1fr);
+  }
+  body.icon-page-paciente .date-tile {
+    width:min(100%,150px);
+  }
+  body.icon-page-secretario .dashboard-grid .panel {
+    min-width:0;
+  }
+  body.icon-page-secretario .agenda-controls .date-nav {
+    min-width:0;
+    width:100%;
+    max-width:100%;
+  }
+  body.icon-page-secretario .room-toolbar > label {
+    width:100%;
+  }
+  body.icon-page-secretario .room-toolbar input {
+    max-width:100%;
+  }
+  body.icon-page-admin .topbar .global-search:focus-within {
+    left:52px;
+    right:99px;
+  }
+  body.icon-page-medico .global-search:focus-within {
+    width:min(170px,38vw);
+  }
+}
+/* Protege também aparelhos estreitos sem impor min-width:320px à página. */
+@media(max-width:340px) {
+  body.icon-page-home .header-inner {
+    gap:8px;
+  }
+  body.icon-page-home .brand {
+    min-width:0;
+  }
+  body.icon-page-home .brand-copy small {
+    max-width:160px;
+  }
+  body.icon-page-home .hero-copy h1 {
+    font-size:clamp(30px,10vw,38px);
+  }
+  body.icon-dashboard .if-dock button {
+    font-size:10px;
+    padding:9px 2px;
+  }
+  body.icon-dashboard .if-bar {
+    flex-direction:column;
+    align-items:stretch;
+  }
+  body.icon-dashboard .if-bar > div {
+    flex-basis:auto;
+  }
+  body.icon-dashboard .if-bar > button {
+    width:100%;
+    margin:0;
+  }
+  body.icon-page-paciente .top-label {
+    max-width:77px;
+  }
+  body.icon-page-medico .breadcrumb,
+  body.icon-page-admin .breadcrumbs > span,
+  body.icon-page-admin .breadcrumbs > svg {
+    display:none;
+  }
+}
+/* Telas horizontais de pouca altura: modais devem aproveitar a rolagem,
+   sem comprometer navegação nem cortar o rodapé do formulário. */
+@media(max-height:540px) {
+  body.icon-page-home .portal-auth-dialog {
+    max-height:calc(100dvh - 12px);
+  }
+  body.icon-page-home .portal-auth-intro {
+    padding-top:16px;
+    padding-bottom:14px;
+  }
+  body.icon-page-home .portal-auth-panel {
+    padding-top:18px;
+    padding-bottom:18px;
+  }
+  body.icon-dashboard :is(.app-dialog,.app-modal,.modal,#if-dialog) {
+    max-height:calc(100dvh - 12px);
+    overflow-y:auto;
+  }
+  body.icon-dashboard .if-dock {
+    bottom:max(4px,env(safe-area-inset-bottom));
+  }
+}
