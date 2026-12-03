@@ -336,6 +336,10 @@ body.icon-dashboard :is(.dialog-body,.dialog-content,.modal-content,.if-body) {
   }
 }
 @media(max-width:620px) {
+  /* O anel decorativo não pode ampliar a largura rolável da página. */
+  body.icon-page-home .specialty-feature::before {
+    right:0;
+  }
   body.icon-page-home .hero-inner,
   body.icon-page-home .method-grid,
   body.icon-page-home .faq-grid,
