@@ -3909,7 +3909,7 @@ body.icon-page-secretario{
 }
 body.icon-page-secretario, body.icon-page-secretario *{box-sizing:border-box}
 html:has(> body.icon-page-secretario){min-width:320px;scroll-behavior:smooth}
-body.icon-page-secretario{margin:0;background:#f6f8f7;color:var(--graphite);font-family:inherit;-webkit-font-smoothing:antialiased}
+body.icon-page-secretario{margin:0;background:#f6f8f7;color:var(--graphite);font:14px/1.55 'Inter',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 body.icon-page-secretario button,
 body.icon-page-secretario input,
 body.icon-page-secretario select,
