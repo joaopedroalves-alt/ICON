@@ -110,6 +110,55 @@
       layoutSpecialties();
     }
 
+    // Serviços: independência vertical entre colunas, mantendo o grid original
+    // (3 colunas no desktop, 2 no tablet e 1 no celular).
+    const serviceGrid = $('.service-grid');
+    if (serviceGrid) {
+      const serviceCards = $$('details.service-card', serviceGrid);
+      let serviceFrame = 0;
+
+      const layoutServices = () => {
+        serviceFrame = 0;
+        const availableWidth = serviceGrid.clientWidth;
+        if (!availableWidth || !serviceCards.length) return;
+
+        const columns = window.matchMedia('(max-width: 520px)').matches ? 1 :
+          window.matchMedia('(max-width: 860px)').matches ? 2 : 3;
+        const computedGap = parseFloat(getComputedStyle(serviceGrid).columnGap);
+        const gap = Number.isFinite(computedGap) ? computedGap : 14;
+        const cardWidth = Math.max(0, (availableWidth - gap * (columns - 1)) / columns);
+
+        serviceCards.forEach((card, index) => {
+          card.style.width = `${cardWidth}px`;
+          card.style.left = `${(index % columns) * (cardWidth + gap)}px`;
+        });
+        serviceGrid.classList.add('is-independent-layout');
+
+        const bottom = Array(columns).fill(0);
+        serviceCards.forEach((card, index) => {
+          const column = index % columns;
+          card.style.top = `${bottom[column]}px`;
+          bottom[column] += card.getBoundingClientRect().height + gap;
+        });
+        serviceGrid.style.height = `${Math.max(0, ...bottom.map(height => height - gap))}px`;
+      };
+
+      const scheduleServiceLayout = () => {
+        if (!serviceFrame) serviceFrame = window.requestAnimationFrame(layoutServices);
+      };
+      serviceCards.forEach(card => card.addEventListener('toggle', scheduleServiceLayout));
+      window.addEventListener('resize', scheduleServiceLayout, { passive: true });
+      window.addEventListener('pageshow', scheduleServiceLayout);
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(scheduleServiceLayout);
+        serviceCards.forEach(card => observer.observe(card));
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleServiceLayout);
+      }
+      layoutServices();
+    }
+
     // Equipe fictícia e filtros com atualização sem recarregar a página.
     const professionals = [
       ['Mariana Silva','Neuropsicologia','Neuropsicóloga','CRP 00/001XX'],
