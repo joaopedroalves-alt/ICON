@@ -954,11 +954,6 @@ body.icon-page-home .service-grid.is-independent-layout > details.service-card {
 }
 
 /* Como funciona | percurso editorial, sem numeração nem cards artificiais. */
-body.icon-page-home .method {
-  background: #102F3C;
-  overflow: hidden;
-}
-body.icon-page-home .method::before { display: none; }
 body.icon-page-home .method-grid {
   grid-template-columns: minmax(0,.88fr) minmax(0,1.12fr);
   gap: clamp(48px,7vw,110px);
@@ -1013,7 +1008,7 @@ body.icon-page-home .method-steps li::before {
   box-sizing: border-box;
   border: 2px solid #83C8B7;
   border-radius: 50%;
-  background: #102F3C;
+  background: var(--night);
 }
 body.icon-page-home .method-steps li + li::before { top: 34px; }
 body.icon-page-home .method-steps h3 {
