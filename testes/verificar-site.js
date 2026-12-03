@@ -44,9 +44,18 @@ for (const pagina of paginas) {
 
   const css = Array.from(html.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["']/g),
     m => m[1]).filter(x => !/^https?:/i.test(x));
-  assert.equal(css.length, 1, pagina + ': deve carregar somente um CSS local');
-  assert.equal(css[0].split('?')[0], 'icon.css', pagina + ': CSS único esperado');
-  verificacoes += 2;
+  const nomesCss = css.map(x => x.split('?')[0]);
+  assert.equal(nomesCss[0], 'icon.css', pagina + ': CSS base deve ser primeiro');
+  assert.equal(new Set(nomesCss).size, nomesCss.length, pagina + ': arquivos CSS repetidos');
+  assert.equal(nomesCss[nomesCss.length - 1], 'responsive-compat.css',
+    pagina + ': responsividade deve ser aplicada por ultimo');
+  if (pagina !== 'index.html') {
+    assert.ok(nomesCss.includes('dark-compat.css'), pagina + ': tema escuro ausente');
+  }
+  if (pagina === 'dashboard-secretario.html') {
+    assert.ok(nomesCss.includes('secretaria-ui.css'), pagina + ': visual da secretaria ausente');
+  }
+  verificacoes += 3;
 
   const inline = Array.from(html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))
     .filter(m => m[1].trim());
@@ -187,4 +196,4 @@ for (const [perfil, dados] of Object.entries(dadosPerfis)) {
   verificacoes += 2;
 }
 
-console.log('ICON: ' + verificacoes + ' verificações passaram. CSS único preservado.');
+console.log('ICON: ' + verificacoes + ' verificações passaram. CSS base, tema e responsividade preservados.');
