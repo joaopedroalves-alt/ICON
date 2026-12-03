@@ -6315,3 +6315,96 @@ body.icon-page-paciente.if-dark .modal :is(p,small,.helper-text,.hint) {
 body.icon-page-paciente.if-dark .modal :is(label,legend,strong) {
   color: #edf7f9 !important;
 }
+
+
+/* ICON — estados de interação azuis e legíveis, 2026-12-03 */
+/* Tema escuro: hovers não usam fundos brancos ou verdes brilhantes.
+   Mantém botões desabilitados, seleção atual e ações destrutivas distintos. */
+body.icon-dashboard.if-dark {
+  --icon-hover-blue:#265369;
+  --icon-hover-border:#3d7487;
+  --icon-hover-text:#f2f9fc;
+  --icon-hover-row:#234959;
+}
+@media (hover:hover) {
+  body.icon-dashboard.if-dark :is(
+    button:not(:disabled):not(.danger):not(.btn-danger):not(.action-danger):not(.btn-delete):not(.danger-button),
+    a.nav-link,a.nav-item,a.side-link,a.btn,a.button,
+    [role="button"]:not(.danger):not([aria-disabled="true"])
+  ):hover:not(.active):not(.selected):not([aria-current="page"]):not([aria-selected="true"]) {
+    background-color:var(--icon-hover-blue) !important;
+    border-color:var(--icon-hover-border) !important;
+    color:var(--icon-hover-text) !important;
+    box-shadow:none !important;
+  }
+  body.icon-dashboard.if-dark :is(
+    button:not(:disabled):not(.danger):not(.btn-danger):not(.action-danger):not(.btn-delete):not(.danger-button),
+    a.nav-link,a.nav-item,a.side-link,a.btn,a.button,
+    [role="button"]:not(.danger):not([aria-disabled="true"])
+  ):hover:not(.active):not(.selected):not([aria-current="page"]):not([aria-selected="true"])
+  :is(span,strong,b,small,svg,.icon,.label):not(.pill):not(.status):not(.chip) {
+    color:var(--icon-hover-text) !important;
+  }
+  /* Linhas e superfícies interativas: azul mais profundo e sem brilho brusco. */
+  body.icon-dashboard.if-dark :is(
+    .week-entry,.week-event,.day-event,.calendar-event,
+    .notification-card,.notification-row,.popover-item,.pop-item,
+    .doc-row,.appointment-row,.confirmation-item,.pending-item,
+    .room-booking,.day-slot.empty,.request-summary
+  ):hover {
+    background-color:var(--icon-hover-row) !important;
+    border-color:#456d7d !important;
+    color:var(--icon-hover-text) !important;
+    box-shadow:none !important;
+  }
+  body.icon-dashboard.if-dark :is(
+    .data-table,.table-scroll,.table-panel
+  ) tbody tr:hover > :is(td,th) {
+    background-color:var(--icon-hover-row) !important;
+    color:var(--icon-hover-text) !important;
+  }
+  body.icon-dashboard.if-dark :is(
+    .week-entry,.week-event,.day-event,.calendar-event,
+    .notification-card,.notification-row,.popover-item,.pop-item,
+    .doc-row,.appointment-row,.confirmation-item,.pending-item,
+    .room-booking,.request-summary
+  ):hover :is(strong,b,h3,h4) {
+    color:#f2f9fc !important;
+  }
+  body.icon-dashboard.if-dark :is(
+    .week-entry,.week-event,.day-event,.calendar-event,
+    .notification-card,.notification-row,.popover-item,.pop-item,
+    .doc-row,.appointment-row,.confirmation-item,.pending-item,
+    .room-booking,.request-summary
+  ):hover :is(p,small,.subtitle,.description) {
+    color:#cbdfe7 !important;
+  }
+  body.icon-dashboard.if-dark a:not(.btn):not(.button):not(.nav-link):not(.nav-item):not(.side-link):hover {
+    color:#a8e1f1 !important;
+  }
+  /* Estados destrutivos continuam reconhecíveis, mas sem vermelho neon. */
+  body.icon-dashboard.if-dark :is(.btn-danger,.action-danger,button.danger,button.btn-delete):hover:not(:disabled) {
+    background-color:#603b41 !important;
+    border-color:#925960 !important;
+    color:#ffdade !important;
+    box-shadow:none !important;
+  }
+  /* Página institucional: hovers intensos passam a azul oceânico. */
+  body.icon-page-home :is(.portal-link,.portal-switch-button,.btn-mint):hover {
+    background-color:#235b72;
+    border-color:#40839a;
+    color:#f2f9fc;
+  }
+  body.icon-page-home :is(.portal-link,.portal-switch-button,.btn-mint):hover :is(span,svg) {
+    color:#f2f9fc;
+  }
+}
+body.icon-dashboard.if-dark :is(button,a,[role="button"]):focus-visible {
+  outline-color:#78bbd2 !important;
+  outline-offset:3px;
+}
+@media (prefers-reduced-motion:reduce) {
+  body.icon-dashboard.if-dark :is(button,a,[role="button"]) {
+    transition:none !important;
+  }
+}
