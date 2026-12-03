@@ -76,7 +76,7 @@
         const license = document.createElement('small'); license.textContent = p[3];
         body.append(type, title, role, license); article.append(art, body); teamGrid.append(article);
       });
-      $('#team-count').textContent = `${result.length} ${result.length === 1 ? 'profissional' : 'profissionais'}`;
+      $('#team-count').textContent = `${result.length} ${result.length === 1 ? 'perfil' : 'perfis'}`;
       $$('.filter-btn').forEach(b => { const active = b.dataset.filter === filter; b.classList.toggle('active', active); b.setAttribute('aria-pressed', String(active)); });
     }
     $$('.filter-btn').forEach(btn => btn.addEventListener('click', () => renderTeam(btn.dataset.filter)));
