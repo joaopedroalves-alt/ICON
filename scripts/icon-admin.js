@@ -1,5 +1,5 @@
 /* ============================================================================
- ICON / Dashboard administrativo · Demonstração acadêmica
+ ICON / Dashboard administrativo · Administração ICON
  Sem login, backend ou controle real de permissões.
  localStorage é apenas conveniência para dados TOTALMENTE FICTÍCIOS.
  Nunca use este painel para dados pessoais, prontuários ou dados clínicos reais.
@@ -75,7 +75,7 @@
         {id:'NOT-2',title:'Agenda semanal atualizada',message:'32 atendimentos estão registrados nesta semana.',date:today(),read:false},
         {id:'NOT-3',title:'Conferência de salas',message:'Verifique os agendamentos presenciais e a disponibilidade das salas.',date:today(),read:false}
       ],
-      activity:[{id:'LOG-1',date:new Date().toISOString(),text:'Base acadêmica inicializada com registros fictícios.'}],
+      activity:[{id:'LOG-1',date:new Date().toISOString(),text:'Base de registros inicializada.'}],
       settings:{institution:'ICON — Instituto de Cognição e Neuropsicologia',email:'contato@icon.exemplo.com.br',phone:'(34) 3333-0000',address:'Avenida das Acácias, 450 — Centro, Uberlândia/MG',start:'08:00',end:'18:00',compact:false,notifications:true,permissionMode:'Demonstração por perfil'}
     };
   }
@@ -311,7 +311,7 @@
     if(collection==='appointments' && !current){item.date=today();item.time='09:00';item.status='Agendado';item.modality='Presencial';item.roomId=db.rooms.find(r=>r.status==='Ativo')?.id||'';}
     const title=(current?'Editar ':'Cadastrar ')+COLLECTION_TITLE[collection];
     const fields=formFields(collection,item);
-    const form=`<form id="entity-form" data-collection="${collection}" data-id="${esc(id||'')}"><p class="modal-explainer">Dados acadêmicos fictícios. Nenhuma informação é enviada a um servidor.</p><div class="form-grid">${fields.map(c=>fieldMarkup(c,item)).join('')}</div><div class="dialog-error" id="dialog-error" role="alert" hidden></div><div class="dialog-actions"><button type="button" class="btn btn-outline" data-action="closeDialog">Cancelar</button><button type="submit" class="btn btn-primary">${I('check')} Salvar registro</button></div></form>`;
+    const form=`<form id="entity-form" data-collection="${collection}" data-id="${esc(id||'')}"><p class="modal-explainer">Dados de cadastro. Nenhuma informação é enviada a um servidor.</p><div class="form-grid">${fields.map(c=>fieldMarkup(c,item)).join('')}</div><div class="dialog-error" id="dialog-error" role="alert" hidden></div><div class="dialog-actions"><button type="button" class="btn btn-outline" data-action="closeDialog">Cancelar</button><button type="submit" class="btn btn-primary">${I('check')} Salvar registro</button></div></form>`;
     openDialog(title,'ICON / GESTÃO DE '+VIEWS[collection].toLocaleUpperCase('pt-BR'),form);
     if(collection==='appointments')syncRoomVisibility();
     $('#entity-form input:not([disabled]),#entity-form select:not([disabled])')?.focus();
@@ -470,7 +470,7 @@
       case 'markNotifications':db.notifications.forEach(x=>x.read=true);persist();refreshNotif();renderNotifications();toast('Notificações marcadas como lidas.');break;
       case 'closeDialog':closeDialog();break;
       case 'confirmDialog':{const callback=ui.modalSubmit;closeDialog();if(callback)callback();break;}
-      case 'resetData':openConfirm('Restaurar base acadêmica','Todas as alterações locais serão apagadas e os registros fictícios originais serão restaurados. Nenhum dado é enviado a servidor.',()=>{db=seed();resetUI();ui.compact=false;persist();render();toast('Dados demonstrativos restaurados.');},'Restaurar dados');break;
+      case 'resetData':openConfirm('Restaurar dados','Todas as alterações locais serão apagadas e os registros fictícios originais serão restaurados. Nenhum dado é enviado a servidor.',()=>{db=seed();resetUI();ui.compact=false;persist();render();toast('Dados demonstrativos restaurados.');},'Restaurar dados');break;
     }
   }
   function saveSettings(event){event.preventDefault();const f=event.target;const d=Object.fromEntries(new FormData(f).entries());if(!EMAIL_RE.test(d.email)||!d.institution)return toast('Verifique o nome e o e-mail institucional.','warn');if(minute(d.start)>=minute(d.end))return toast('O horário de fechamento deve ser posterior ao de abertura.','warn');Object.assign(db.settings,{institution:d.institution.trim(),email:d.email.trim(),phone:(d.phone||'').trim(),address:(d.address||'').trim(),start:d.start,end:d.end,compact:f.elements.compact.checked,notifications:f.elements.notifications.checked});ui.compact=db.settings.compact;log('Preferências locais atualizadas.');render();toast('Preferências demonstrativas salvas.');}
