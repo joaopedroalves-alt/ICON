@@ -45,6 +45,57 @@
       updateLabel();
     });
 
+    // Layout das especialidades: três trilhas visuais independentes.
+    // Cada card preserva sua posição na ordem original do HTML e do teclado.
+    // Ao expandir, só os cards posteriores na mesma coluna são deslocados.
+    const specialtyGrid = $('.specialty-grid');
+    if (specialtyGrid) {
+      const specialtyCards = $('.specialty-card', specialtyGrid);
+      let specialtyFrame = 0;
+      const layoutSpecialties = () => {
+        specialtyFrame = 0;
+        const availableWidth = specialtyGrid.clientWidth;
+        if (!availableWidth || !specialtyCards.length) return;
+
+        const columns = window.matchMedia('(max-width: 620px)').matches ? 1 :
+          window.matchMedia('(max-width: 980px)').matches ? 2 : 3;
+        const gap = parseFloat(getComputedStyle(specialtyGrid).getPropertyValue('--specialty-gap')) || 16;
+        const cardWidth = Math.max(0, (availableWidth - gap * (columns - 1)) / columns);
+
+        // Primeiro define todas as larguras; depois mede as alturas reais.
+        // Evita os espaços vazios e o aumento de toda a linha do CSS Grid.
+        specialtyCards.forEach((card, index) => {
+          const col = index % columns;
+          card.style.width = `${cardWidth}px`;
+          card.style.left = `${col * (cardWidth + gap)}px`;
+        });
+        specialtyGrid.classList.add('is-masonry');
+
+        const heights = Array(columns).fill(0);
+        specialtyCards.forEach((card, index) => {
+          const col = index % columns;
+          card.style.top = `${heights[col]}px`;
+          heights[col] += card.getBoundingClientRect().height + gap;
+        });
+        specialtyGrid.style.height = `${Math.max(0, ...heights.map(h => h - gap))}px`;
+      };
+      const scheduleSpecialtyLayout = () => {
+        if (!specialtyFrame) specialtyFrame = window.requestAnimationFrame(layoutSpecialties);
+      };
+      specialtyCards.forEach(card => card.addEventListener('toggle', scheduleSpecialtyLayout));
+      window.addEventListener('resize', scheduleSpecialtyLayout, { passive: true });
+      window.addEventListener('pageshow', scheduleSpecialtyLayout);
+
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(scheduleSpecialtyLayout);
+        specialtyCards.forEach(card => observer.observe(card));
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleSpecialtyLayout);
+      }
+      layoutSpecialties();
+    }
+
     // Equipe fictícia e filtros com atualização sem recarregar a página.
     const professionals = [
       ['Mariana Silva','Neuropsicologia','Neuropsicóloga','CRP 00/001XX'],
