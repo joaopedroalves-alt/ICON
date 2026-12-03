@@ -479,7 +479,8 @@ body.icon-page-home .reveal{ opacity: 1 !important; transform: none !important; 
 
 
 }
-body.icon-page-home .portal-auth-dialog{width:min(870px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:min(90dvh,790px);margin:auto;padding:0;border:1px solid rgba(131,200,183,.32);border-radius:12px;overflow-y:auto;overflow-x:hidden;background:#fff;box-shadow:0 28px 100px rgba(3,25,37,.38);color:#253e4b}
+body.icon-page-home .portal-auth-dialog{width:min(870px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:min(90dvh,790px);margin:auto;padding:0;border:0;outline:0;border-radius:12px;overflow-y:auto;overflow-x:hidden;background:#fff;box-shadow:0 28px 100px rgba(3,25,37,.38);color:#253e4b}
+body.icon-page-home .portal-auth-dialog:focus-visible{outline:none}
 body.icon-page-home .portal-auth-dialog::backdrop{background:rgba(5,23,34,.76);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 body.icon-page-home .portal-auth{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:555px;isolation:isolate}
 body.icon-page-home .portal-auth-close{position:absolute;top:14px;right:15px;z-index:12;width:37px;height:37px;border:1px solid rgba(114,155,160,.24);border-radius:50%;background:#fff;color:#17465b;font-size:26px;line-height:1;display:grid;place-items:center;transition:transform .2s,background .2s}
@@ -488,9 +489,10 @@ body.icon-page-home .portal-auth-intro,
 body.icon-page-home .portal-auth-panel{min-width:0;transition:transform .68s cubic-bezier(.77,0,.175,1)}
 body.icon-page-home .portal-auth-intro{grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:space-between;padding:42px 35px 32px;color:#e8f5f2;overflow:hidden;background:radial-gradient(circle at 100% 62%,rgba(131,200,183,.22),transparent 54%),linear-gradient(152deg,#17465b,#092938 93%);position:relative}
 body.icon-page-home .portal-auth-intro::after{content:'';position:absolute;width:270px;height:270px;right:-160px;top:44%;border:1px solid rgba(131,200,183,.22);border-radius:50%;box-shadow:0 0 0 36px rgba(131,200,183,.035),0 0 0 76px rgba(131,200,183,.025);pointer-events:none}
-body.icon-page-home .portal-auth-logo{display:flex;align-items:center;gap:10px;font:800 24px/1.15 Manrope,sans-serif;letter-spacing:.09em;position:relative;z-index:1}
-body.icon-page-home .portal-auth-logo small{display:block;margin-top:6px;font:600 7px/1.45 'DM Sans',sans-serif;letter-spacing:.12em;color:#9fc8cc}
-body.icon-page-home .portal-auth-glyph{font-size:31px;color:#83c8b7}
+body.icon-page-home .portal-auth-logo{display:flex;align-items:center;gap:14px;font:750 25px/1.15 Manrope,sans-serif;letter-spacing:.065em;position:relative;z-index:1}
+body.icon-page-home .portal-auth-logo small{display:block;margin-top:6px;max-width:225px;font:600 8px/1.45 'DM Sans',sans-serif;letter-spacing:.08em;color:#B9D9E8}
+body.icon-page-home .portal-auth-logo-mark{display:block;width:56px;height:56px;flex:0 0 56px;object-fit:contain;filter:brightness(0) saturate(100%) invert(85%) sepia(18%) saturate(450%) hue-rotate(103deg) brightness(94%) contrast(95%)}
+body.icon-page-home .portal-auth-wordmark{display:block;min-width:0;color:#F5F9F7}
 body.icon-page-home .portal-auth-intro-body{position:relative;z-index:1;margin:26px 0}
 body.icon-page-home .portal-auth-kicker{display:block;color:#9dd5cb;font:800 9px/1.6 'DM Sans',sans-serif;letter-spacing:.18em;text-transform:uppercase}
 body.icon-page-home .portal-auth-intro h2{font:800 clamp(31px,3.6vw,42px)/1.15 Manrope,sans-serif;letter-spacing:-.05em;margin:20px 0 13px}
@@ -591,7 +593,9 @@ body.icon-page-home .portal-auth{display:flex;flex-direction:column;min-height:a
 body.icon-page-home .portal-auth-intro,
 body.icon-page-home .portal-auth-panel{transform:none!important}
 body.icon-page-home .portal-auth-intro{min-height:140px;padding:23px 24px 20px}
-body.icon-page-home .portal-auth-logo{font-size:20px}
+body.icon-page-home .portal-auth-logo{font-size:20px;gap:10px}
+body.icon-page-home .portal-auth-logo-mark{width:43px;height:43px;flex-basis:43px}
+body.icon-page-home .portal-auth-logo small{font-size:7px;letter-spacing:.06em}
 body.icon-page-home .portal-auth-intro-body{margin:10px 0 0}
 body.icon-page-home .portal-auth-intro-body h2{font-size:27px;margin:6px 0 0}
 body.icon-page-home .portal-auth-intro-body h2 em{display:inline}
