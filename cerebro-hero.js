@@ -28,11 +28,11 @@
       const mask=clamp((y+.62)*2.2,0,1);
       // Fissura longitudinal real: subtrai uma fenda estreita da porção
       // superior do volume, mantendo conexão orgânica na base.
-      const fissureWidth=.105+.045*clamp((y+.04)*1.2,0,1);
-      const fissure=Math.max(Math.abs(x)-fissureWidth,-.12-y,Math.abs(z)-1.40);
+      const fissureWidth=.040+.016*clamp((y+.06)*1.15,0,1);
+      const fissure=Math.max(Math.abs(x)-fissureWidth,-.10-y,Math.abs(z)-1.38);
       d=Math.max(d,-fissure);
       // Suaviza visualmente os lábios da fissura nos dois hemisférios.
-      const groove=Math.exp(-x*x/.055)*clamp((y+.02)*2,0,1)*.035;
+      const groove=Math.exp(-x*x/.030)*clamp((y+.03)*2.1,0,1)*.022;
       const folds=(Math.sin(z*12+y*10+Math.sin(x*5)*1.8)*Math.cos(x*12-y*6)*.025+
           Math.sin(z*20-x*7+y*3)*.012+Math.cos(x*17+z*8-y*11)*.011)*mask;
       return d+groove+folds+Math.sin(y*33+z*3)*.010*(1-mask)*clamp((-z-.34)*2.8,0,1);
