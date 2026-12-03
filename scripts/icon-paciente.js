@@ -11,6 +11,8 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 const key='icon.portal.paciente.demo.v1';
 const isoDay=(offset=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 const reference=isoDay(0);
+const nextBusinessDay=(ordinal)=>{const d=new Date();d.setHours(12,0,0,0);let count=0;while(count<ordinal){d.setDate(d.getDate()+1);if(d.getDay()!==0&&d.getDay()!==6)count++;}return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+
 const labels={inicio:'Início',agendamentos:'Meus agendamentos',profissionais:'Meus profissionais',documentos:'Meus documentos',solicitacoes:'Minhas solicitações',cadastro:'Meu cadastro',ajuda:'Ajuda'};
 const professionals=[
  {id:'PRO-01',name:'Dra. Mariana Silva',initials:'MS',specialty:'Neuropsicologia',register:'CRP 00/00001 · fictício',bio:'Atendimento voltado à avaliação neuropsicológica, funções cognitivas e acompanhamento interdisciplinar.'},
@@ -19,9 +21,9 @@ const professionals=[
 const seed=()=>({
  profile:{name:'Lucas Mendes',birth:'1998-03-14',email:'lucas.mendes@exemplo.com',phone:'(34) 99999-0000',address:'Rua das Acácias, 450 — Centro, Uberlândia/MG (fictício)',patientId:'PAC-2026-014'},
  appointments:[
-  {id:'AGE-1042',date:isoDay(1),time:'09:30',professional:'PRO-01',service:'Avaliação Neuropsicológica',modality:'Presencial',status:'Confirmado',location:'Sala 02 · ICON'},
-  {id:'AGE-1059',date:isoDay(5),time:'14:00',professional:'PRO-02',service:'Psicoterapia',modality:'Online',status:'Agendado',location:'Atendimento por videochamada (demonstrativo)'},
-  {id:'AGE-1073',date:isoDay(12),time:'10:30',professional:'PRO-01',service:'Devolutiva de Avaliação',modality:'Presencial',status:'Confirmado',location:'Sala 03 · ICON'},
+  {id:'AGE-1042',date:nextBusinessDay(1),time:'09:30',professional:'PRO-01',service:'Avaliação Neuropsicológica',modality:'Presencial',status:'Confirmado',location:'Sala 02 · ICON'},
+  {id:'AGE-1059',date:nextBusinessDay(5),time:'14:00',professional:'PRO-02',service:'Psicoterapia',modality:'Online',status:'Agendado',location:'Atendimento por videochamada (demonstrativo)'},
+  {id:'AGE-1073',date:nextBusinessDay(12),time:'10:30',professional:'PRO-01',service:'Devolutiva de Avaliação',modality:'Presencial',status:'Confirmado',location:'Sala 03 · ICON'},
   {id:'AGE-0962',date:isoDay(-20),time:'10:00',professional:'PRO-01',service:'Entrevista Inicial',modality:'Presencial',status:'Realizado',location:'Sala 02 · ICON'},
   {id:'AGE-0938',date:isoDay(-36),time:'15:30',professional:'PRO-02',service:'Psicoterapia',modality:'Online',status:'Realizado',location:'Atendimento online'}
  ],
@@ -50,7 +52,7 @@ function load(){
    // Atualiza somente os compromissos iniciais que ainda conservam as datas antigas.
    const defaults={'AGE-1042':['2026-11-12',1],'AGE-1059':['2026-11-17',5],'AGE-1073':['2026-11-26',12]};
    let updated=false;
-   v.appointments.forEach(a=>{const sample=defaults[a.id];if(sample&&a.date===sample[0]){a.date=isoDay(sample[1]);updated=true;}});
+   v.appointments.forEach(a=>{const sample=defaults[a.id];if(sample&&a.date===sample[0]){a.date=nextBusinessDay(sample[1]);updated=true;}});
    if(updated){try{localStorage.setItem(key,JSON.stringify(v));}catch(_){}}
    return v;
   }
