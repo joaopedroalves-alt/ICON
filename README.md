@@ -1,6 +1,6 @@
 # ICON — Instituto de Cognição e Neuropsicologia
 
-**Projeto acadêmico demonstrativo** para exercitar HTML, CSS e JavaScript no primeiro ano do ensino médio integrado ao curso técnico.
+Aplicação web para apresentação institucional e organização de fluxos internos, com HTML, CSS e JavaScript.
 
 > **Atenção:** o ICON é fictício. Não representa um serviço de saúde em funcionamento. Nunca insira dados clínicos ou informações pessoais reais.
 
@@ -53,14 +53,14 @@ O formulário possui indicadores de progresso, botões **Continuar/Voltar**, val
 
 Para testar manualmente, avance com um nome de exemplo, e-mail `teste@icon.test`, marque e desmarque o responsável para conferir os campos condicionais e finalize com o perfil **paciente** e a senha `1234`. Em seguida, use o botão **Ir para o login** e entre com o usuário `paciente` e a senha `1234`.
 
-## Demonstração: um agendamento atravessando os quatro dashboards
+## Fluxo de agendamento entre os quatro dashboards
 
 1. Acesse como **paciente** e clique em **Fluxo**. Preencha um pedido de atendimento fictício para Lucas Mendes.
 2. No **mesmo navegador**, acesse como **secretario**, abra **Fluxo**, verifique o horário, escolha uma sala e confirme.
 3. Acesse como **medico**. O atendimento confirmado para a profissional fictícia Dra. Mariana Silva aparece na agenda e na central de fluxo.
 4. Acesse como **admin**. O registro administrativo entra na agenda e nos indicadores de atendimentos.
 5. Consulte o botão **Histórico** da janela de fluxo para mostrar o passo a passo.
-6. Clique em **Tema escuro** e **Tutorial** para demonstrar classes CSS, eventos e manipulação de elementos.
+6. Clique em **Tema escuro** e **Tutorial** para conhecer os recursos da interface.
 
 A sincronização utiliza um array de solicitações e um array de ações demonstrativas, guardados sob a chave localStorage **icon.fluxo.v1**. A implementação está em **icon-integracao.js**. O visual de todas as páginas está no arquivo unificado **icon.css** (seção [06] de integração).
 
@@ -155,4 +155,4 @@ Agora todas as páginas HTML carregam **somente** `icon.css`. Para não misturar
 
 ---
 
-**ICON — Projeto acadêmico fictício. Sem validade clínica ou profissional.**
+**ICON — Instituto de Cognição e Neuropsicologia.**
