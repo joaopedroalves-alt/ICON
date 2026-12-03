@@ -6270,3 +6270,48 @@ body.icon-dashboard :is(.page-heading h1,.page-header h1,.overview-intro h1,.pan
 body.icon-dashboard :is(#dialog-eyebrow,#modal-eyebrow,#dialog-label) {display:none!important;}
 body.icon-dashboard .record-reference {display:inline-block;margin:0 0 8px;color:#54727b;font:600 11px/1.4 Inter,system-ui,sans-serif;letter-spacing:0;}
 body.icon-dashboard.if-dark .record-reference {color:#B9D9E8;}
+
+
+/* ICON: contraste dos títulos em modo escuro — apenas dashboards.
+   Corrige cores fixas do tema claro sem alterar tipografia ou tons de destaque. */
+body.icon-dashboard.if-dark :is(
+  .main-content, #page-content, .content, .app-dialog, .app-modal,
+  #if-dialog, .modal
+) :is(h1,h2,h3,h4,h5,h6) {
+  color: #edf7f9 !important;
+}
+body.icon-dashboard.if-dark :is(
+  .main-content, #page-content, .content, .app-dialog, .app-modal,
+  #if-dialog, .modal
+) :is(
+  .page-title,.card-title,.section-title,.list-section-title,
+  .panel-title,.surface-title,.table-title,.chart-title,
+  .dialog-title,.modal-title,.inline-subtitle,.page-section-label
+) {
+  color: #edf7f9 !important;
+}
+body.icon-dashboard.if-dark :is(.page-heading,.page-header,.overview-intro,.modal-head)
+  :is(p,.subtitle,.description) {
+  color: #bed3da !important;
+}
+body.icon-dashboard.if-dark .topbar :is(
+  .account-copy strong,.profile-copy strong,.top-profile strong,
+  .header-name,.profile-name
+) {
+  color: #edf7f9 !important;
+}
+/* O modal próprio do paciente não utiliza .app-modal; precisa acompanhar o tema. */
+body.icon-page-paciente.if-dark .modal {
+  background: #193b4a !important;
+  border-color: #426371 !important;
+  color: #eaf4f6 !important;
+}
+body.icon-page-paciente.if-dark .modal :is(.modal-head,.modal-foot) {
+  border-color: #426371 !important;
+}
+body.icon-page-paciente.if-dark .modal :is(p,small,.helper-text,.hint) {
+  color: #bed3da !important;
+}
+body.icon-page-paciente.if-dark .modal :is(label,legend,strong) {
+  color: #edf7f9 !important;
+}
