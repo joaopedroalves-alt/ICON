@@ -9,7 +9,8 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
 const icon=(id,cls='ico')=>`<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"></use></svg>`;
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const key='icon.portal.paciente.demo.v1';
-const reference='2026-11-11'; // Fotografia demonstrativa: o compromisso de 12/11 permanece "próximo".
+const isoDay=(offset=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+const reference=isoDay(0);
 const labels={inicio:'Início',agendamentos:'Meus agendamentos',profissionais:'Meus profissionais',documentos:'Meus documentos',solicitacoes:'Minhas solicitações',cadastro:'Meu cadastro',ajuda:'Ajuda'};
 const professionals=[
  {id:'PRO-01',name:'Dra. Mariana Silva',initials:'MS',specialty:'Neuropsicologia',register:'CRP 00/00001 · fictício',bio:'Atendimento voltado à avaliação neuropsicológica, funções cognitivas e acompanhamento interdisciplinar.'},
@@ -18,15 +19,15 @@ const professionals=[
 const seed=()=>({
  profile:{name:'Lucas Mendes',birth:'1998-03-14',email:'lucas.mendes@exemplo.com',phone:'(34) 99999-0000',address:'Rua das Acácias, 450 — Centro, Uberlândia/MG (fictício)',patientId:'PAC-2026-014'},
  appointments:[
-  {id:'AGE-1042',date:'2026-11-12',time:'09:30',professional:'PRO-01',service:'Avaliação Neuropsicológica',modality:'Presencial',status:'Confirmado',location:'Sala 02 · ICON'},
-  {id:'AGE-1059',date:'2026-11-17',time:'14:00',professional:'PRO-02',service:'Psicoterapia',modality:'Online',status:'Agendado',location:'Atendimento por videochamada (demonstrativo)'},
-  {id:'AGE-1073',date:'2026-11-26',time:'10:30',professional:'PRO-01',service:'Devolutiva de Avaliação',modality:'Presencial',status:'Confirmado',location:'Sala 03 · ICON'},
-  {id:'AGE-0962',date:'2026-10-19',time:'10:00',professional:'PRO-01',service:'Entrevista Inicial',modality:'Presencial',status:'Realizado',location:'Sala 02 · ICON'},
-  {id:'AGE-0938',date:'2026-10-02',time:'15:30',professional:'PRO-02',service:'Psicoterapia',modality:'Online',status:'Realizado',location:'Atendimento online'}
+  {id:'AGE-1042',date:isoDay(1),time:'09:30',professional:'PRO-01',service:'Avaliação Neuropsicológica',modality:'Presencial',status:'Confirmado',location:'Sala 02 · ICON'},
+  {id:'AGE-1059',date:isoDay(5),time:'14:00',professional:'PRO-02',service:'Psicoterapia',modality:'Online',status:'Agendado',location:'Atendimento por videochamada (demonstrativo)'},
+  {id:'AGE-1073',date:isoDay(12),time:'10:30',professional:'PRO-01',service:'Devolutiva de Avaliação',modality:'Presencial',status:'Confirmado',location:'Sala 03 · ICON'},
+  {id:'AGE-0962',date:isoDay(-20),time:'10:00',professional:'PRO-01',service:'Entrevista Inicial',modality:'Presencial',status:'Realizado',location:'Sala 02 · ICON'},
+  {id:'AGE-0938',date:isoDay(-36),time:'15:30',professional:'PRO-02',service:'Psicoterapia',modality:'Online',status:'Realizado',location:'Atendimento online'}
  ],
  documents:[
   {id:'DOC-01',name:'Orientações para o primeiro atendimento',category:'Orientações',date:'2026-11-06',status:'Disponível',content:'Este documento ilustrativo reúne orientações administrativas gerais para a chegada ao ICON. Compareça com antecedência e confirme as informações de horário e modalidade pelo canal oficial. NÃO É UM DOCUMENTO CLÍNICO.'},
-  {id:'DOC-02',name:'Comprovante de agendamento — novembro',category:'Documentos administrativos',date:'2026-11-07',status:'Disponível',content:'REGISTRO DEMONSTRATIVO DE AGENDAMENTO\nPaciente fictício: Lucas Mendes\nData ilustrativa: 12/11/2026 às 09h30\nProfissional fictícia: Dra. Mariana Silva\nSem validade como comprovante real.'},
+  {id:'DOC-02',name:'Comprovante de agendamento',category:'Documentos administrativos',date:'2026-11-07',status:'Disponível',content:'REGISTRO DEMONSTRATIVO DE AGENDAMENTO\nPaciente fictício: Lucas Mendes\nConsulte a data atualizada em Meus agendamentos.\nProfissional fictícia: Dra. Mariana Silva\nSem validade como comprovante real.'},
   {id:'DOC-03',name:'Termo de ciência de atendimento',category:'Outros documentos',date:'2026-10-21',status:'Disponível',content:'MODELO DE DOCUMENTO\nExemplo de apresentação de informações administrativas. Não representa termo assinado, autorização real ou registro clínico.'},
   {id:'DOC-04',name:'Relatório disponibilizado (exemplo)',category:'Relatórios disponibilizados',date:'2026-10-24',status:'Disponível',content:'EXEMPLO DE DOCUMENTO DISPONIBILIZADO\nEste arquivo demonstra a interface de acesso a um relatório autorizado. Não contém resultados de testes, diagnósticos ou informações de saúde.'},
   {id:'DOC-05',name:'Orientações complementares',category:'Orientações',date:'2026-11-10',status:'Em preparação',content:''}
@@ -36,13 +37,26 @@ const seed=()=>({
   {id:'SOL-1194',type:'Dúvida administrativa',date:'2026-11-03',status:'Respondida',description:'Dúvida ilustrativa sobre horário de funcionamento.',appointmentId:''}
  ],
  notifications:[
-  {id:'NOT-01',title:'Atendimento confirmado',message:'Exemplo: avaliação com Dra. Mariana Silva em 12/11 às 09h30.',date:'2026-11-10',read:false,page:'agendamentos'},
+  {id:'NOT-01',title:'Atendimento confirmado',message:'Avaliação confirmada com Dra. Mariana Silva. Consulte data e horário na agenda.',date:'2026-11-10',read:false,page:'agendamentos'},
   {id:'NOT-02',title:'Documento disponibilizado',message:'Há uma orientação demonstrativa disponível para consulta.',date:'2026-11-09',read:false,page:'documentos'},
   {id:'NOT-03',title:'Solicitação em análise',message:'A atualização cadastral fictícia aparece como Em análise.',date:'2026-11-08',read:false,page:'solicitacoes'},
   {id:'NOT-04',title:'Bem-vindo ao portal',message:'Este ambiente utiliza exclusivamente registros simulados.',date:'2026-10-02',read:true,page:'inicio'}
  ]
 });
-function load(){try{const v=JSON.parse(localStorage.getItem(key));if(v&&v.profile&&Array.isArray(v.appointments)&&Array.isArray(v.documents)&&Array.isArray(v.requests)&&Array.isArray(v.notifications))return v;}catch(e){console.warn('ICON demo: armazenamento local indisponível',e);}return seed();}
+function load(){
+ try {
+  const v=JSON.parse(localStorage.getItem(key));
+  if(v&&v.profile&&Array.isArray(v.appointments)&&Array.isArray(v.documents)&&Array.isArray(v.requests)&&Array.isArray(v.notifications)){
+   // Atualiza somente os compromissos iniciais que ainda conservam as datas antigas.
+   const defaults={'AGE-1042':['2026-11-12',1],'AGE-1059':['2026-11-17',5],'AGE-1073':['2026-11-26',12]};
+   let updated=false;
+   v.appointments.forEach(a=>{const sample=defaults[a.id];if(sample&&a.date===sample[0]){a.date=isoDay(sample[1]);updated=true;}});
+   if(updated){try{localStorage.setItem(key,JSON.stringify(v));}catch(_){}}
+   return v;
+  }
+ }catch(e){console.warn('ICON: armazenamento local indisponível',e);}
+ return seed();
+}
 let state=load(),page='inicio',tabAppointments='proximos',searchAppointment='',docCategory='Todas',searchDoc='',requestStatus='Todas',activeModal=false,lastFocus=null,toastTimeouts=[];
 const modalLayer=$('#modal-layer'),modal=$('#modal'),popover=$('#notification-pop');
 function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch(e){toast('Não foi possível salvar nesta sessão. Os dados são apenas demonstrativos.',true);}}
@@ -73,7 +87,7 @@ const byRecent=(arr)=>[...arr].sort((a,b)=>(b.date||'').localeCompare(a.date||''
 function renderHome(){const next=upcoming()[0],docs=byRecent(state.documents.filter(d=>d.status==='Disponível')).slice(0,2),req=byRecent(state.requests).slice(0,2);const first=esc(state.profile.name.split(' ')[0]);return `
 <section class="welcome"><div class="welcome-copy"><span class="eyebrow">Bem-vindo ao seu espaço ICON</span><h1>Olá, ${first}. <em>Que bom ter você aqui.</em></h1><p>Um lugar tranquilo para acompanhar seus horários, documentos e solicitações, com tudo organizado para você.</p><button class="btn mint" data-nav="agendamentos" type="button">Ver meus agendamentos ${icon('right')}</button></div><div class="welcome-art" aria-hidden="true"><svg viewBox="0 0 220 220" fill="none" stroke="#a3dfd2"><circle cx="110" cy="110" r="78" stroke-opacity=".45"/><circle cx="110" cy="110" r="53" stroke-opacity=".36"/><path d="M33 117c23-39 43-38 76 0s52 35 78-13M33 90c24-34 43-21 76 0s51 25 78-13" stroke-width="2" stroke-opacity=".8"/><circle cx="111" cy="117" r="6" fill="#83c8b7"/><circle cx="65" cy="94" r="4" fill="#b9d9e8"/><circle cx="171" cy="82" r="3" fill="#83c8b7"/></svg></div></section>
 <div class="stats"><div class="card stat"><span class="stat-icon">${icon('calendar')}</span><div><strong>${upcoming().length}</strong><small>Atendimentos previstos</small></div></div><div class="card stat"><span class="stat-icon blue">${icon('file')}</span><div><strong>${state.documents.filter(d=>d.status==='Disponível').length}</strong><small>Documentos disponíveis</small></div></div><div class="card stat"><span class="stat-icon ivory">${icon('inbox')}</span><div><strong>${state.requests.filter(r=>['Recebida','Em análise'].includes(r.status)).length}</strong><small>Solicitações em andamento</small></div></div></div>
-<div class="grid-two"><section class="card card-pad feature-appointment"><div class="card-head"><div><h2 class="card-title">Próximo atendimento</h2><p class="card-sub">Agenda ilustrativa · referência em 11/11/2026</p></div>${next?pill(next.status):''}</div>${next?`<div class="feature-layout"><div class="date-tile"><small>${esc(new Date(next.date+'T12:00:00').toLocaleDateString('pt-BR',{month:'short'}).replace('.','').toUpperCase())}</small><strong>${esc(next.date.slice(8))}</strong><span>${esc(next.time)}h</span></div><div class="appt-content"><h3>${esc(nameOf(next.professional))}</h3><p>${icon('activity')}${esc(professionals.find(p=>p.id===next.professional)?.specialty||next.service)}</p><p>${icon('location')}${esc(next.modality)} · ${esc(next.location)}</p></div></div><div class="appt-actions">${btn('Ver detalhes','appointment','calendar','primary',`data-id="${esc(next.id)}"`)}${btn('Pedir alteração','change','refresh','light',`data-id="${esc(next.id)}"`)}</div>`:'<div class="empty-state"><strong>Nenhum atendimento previsto</strong><p>Quando houver compromissos na demonstração, aparecerão aqui.</p></div>'}<div class="visit-reminder">${icon('info')}<div><strong>Antes do atendimento</strong><p>Confira a modalidade e o horário na sua agenda. As informações aqui são apenas demonstrativas.</p></div></div></section>
+<div class="grid-two"><section class="card card-pad feature-appointment"><div class="card-head"><div><h2 class="card-title">Próximo atendimento</h2><p class="card-sub">Agenda de exemplo · datas atualizadas</p></div>${next?pill(next.status):''}</div>${next?`<div class="feature-layout"><div class="date-tile"><small>${esc(new Date(next.date+'T12:00:00').toLocaleDateString('pt-BR',{month:'short'}).replace('.','').toUpperCase())}</small><strong>${esc(next.date.slice(8))}</strong><span>${esc(next.time)}h</span></div><div class="appt-content"><h3>${esc(nameOf(next.professional))}</h3><p>${icon('activity')}${esc(professionals.find(p=>p.id===next.professional)?.specialty||next.service)}</p><p>${icon('location')}${esc(next.modality)} · ${esc(next.location)}</p></div></div><div class="appt-actions">${btn('Ver detalhes','appointment','calendar','primary',`data-id="${esc(next.id)}"`)}${btn('Pedir alteração','change','refresh','light',`data-id="${esc(next.id)}"`)}</div>`:'<div class="empty-state"><strong>Nenhum atendimento previsto</strong><p>Quando houver compromissos na demonstração, aparecerão aqui.</p></div>'}<div class="visit-reminder">${icon('info')}<div><strong>Antes do atendimento</strong><p>Confira a modalidade e o horário na sua agenda. As informações aqui são apenas demonstrativas.</p></div></div></section>
 <div class="stack"><section class="card card-pad"><div class="card-head"><div><h2 class="card-title">Documentos recentes</h2><p class="card-sub">Materiais liberados para consulta</p></div><button class="text-action" data-nav="documentos" type="button">Ver todos</button></div>${docs.map(d=>`<div class="compact-row"><span class="compact-icon">${icon('file')}</span><div class="compact-copy"><strong>${esc(d.name)}</strong><small>${esc(d.category)} · ${formatted(d.date)}</small></div><button type="button" class="icon-btn" data-action="document" data-id="${esc(d.id)}" aria-label="Abrir ${esc(d.name)}">${icon('right')}</button></div>`).join('')}</section>
 <section class="card card-pad"><div class="card-head"><div><h2 class="card-title">Suas solicitações</h2><p class="card-sub">Acompanhe o andamento</p></div><button class="text-action" data-nav="solicitacoes" type="button">Ver todas</button></div>${req.map(r=>`<div class="compact-row"><span class="compact-icon">${icon('inbox')}</span><div class="compact-copy"><strong>${esc(r.type)}</strong><small>${esc(r.id)} · ${formatted(r.date)}</small></div>${pill(r.status)}</div>`).join('')}</section></div></div>
 <div style="margin-top:20px" class="notice">${icon('info')}<div><strong>Informações do portal.</strong>Acompanhe seus agendamentos, solicitações e documentos neste espaço.</div></div>`;}
