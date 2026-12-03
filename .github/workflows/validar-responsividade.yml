@@ -1,0 +1,61 @@
+name: ICON — responsividade e integridade
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.html'
+      - '**/*.css'
+      - '**/*.js'
+      - 'testes/**'
+      - '.github/workflows/validar-responsividade.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar Chromium para testes
+        run: |
+          npm install --no-save --no-package-lock playwright@1.55.0
+          npx playwright install --with-deps chromium
+
+      - name: Conferir arquivos e scripts
+        run: node testes/verificar-site.js
+
+      - name: Iniciar servidor local
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/icon-responsive-http.log 2>&1 &
+          for i in {1..25}; do
+            if curl -fsS http://127.0.0.1:4173/index.html >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Servidor não iniciou."
+          exit 1
+
+      - name: Verificar 12 dimensões e dois temas
+        run: node testes/responsividade-browser.js
+
+      - name: Salvar imagens quando houver falhas
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: icon-erros-responsividade
+          path: testes/screenshots/
+          if-no-files-found: ignore
