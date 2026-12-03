@@ -60,7 +60,7 @@ body.icon-page-home .site-header{ position: sticky; top: 0; z-index: 100; color:
 body.icon-page-home .site-header.scrolled{ background: rgba(7,30,41,.97); box-shadow: 0 12px 45px rgba(1,17,26,.15); backdrop-filter: blur(18px); }
 body.icon-page-home .header-inner{ height: 92px; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
 body.icon-page-home .brand{ display: inline-flex; flex: 0 0 auto; align-items: center; gap: 13px; min-width: 0; }
-body.icon-page-home .brand-mark{ width: 43px; height: 43px; flex: 0 0 auto; color: var(--mint); }
+body.icon-page-home .brand-mark{ display:block; width:43px; height:43px; flex:0 0 auto; object-fit:contain; filter:brightness(0) saturate(100%) invert(85%) sepia(18%) saturate(450%) hue-rotate(103deg) brightness(94%) contrast(95%); }
 body.icon-page-home .brand-copy{ display: flex; flex-direction: column; min-width: 0; }
 body.icon-page-home .brand-copy strong{ font: 800 29px/.95 var(--display); letter-spacing: .1em; color: #f5fcfc; }
 body.icon-page-home .brand-copy small{ margin-top: 6px; color: #a9c6cc; font-size: 8px; font-weight: 600; letter-spacing: .035em; white-space: nowrap; }
