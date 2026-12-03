@@ -76,12 +76,12 @@ function draw(){
  const db=load(),total=db.requests.length,pending=db.requests.filter(x=>x.status==='Recebida').length,confirmed=db.requests.filter(x=>x.status==='Confirmada').length;
  let content='';
  if(view==='tutorial'){
- content='<div class="if-guide"><p><b>1</b> Entre no painel do <strong>Paciente</strong> e crie um pedido fictício.</p><p><b>2</b> Abra o painel da <strong>Secretaria</strong>, escolha a sala e confirme.</p><p><b>3</b> Confira a agenda no painel do <strong>Profissional</strong>.</p><p><b>4</b> No painel do <strong>Administrador</strong>, veja os indicadores e a movimentação.</p></div><p class="if-disclaimer">Todas as alterações ficam neste navegador. Não há servidor, contas reais nem segurança de informações clínicas.</p>';
+ content='<div class="if-guide"><p><b>1</b> Entre no painel do <strong>Paciente</strong> e crie um pedido.</p><p><b>2</b> Abra o painel da <strong>Secretaria</strong>, escolha a sala e confirme.</p><p><b>3</b> Confira a agenda no painel do <strong>Profissional</strong>.</p><p><b>4</b> No painel do <strong>Administrador</strong>, veja os indicadores e a movimentação.</p></div><p class="if-disclaimer">Todas as alterações ficam neste navegador. Não há servidor, contas reais nem segurança de informações clínicas.</p>';
  }else if(view==='historico'){
- content='<p class="if-explain">Linha do tempo de atividades administrativas fictícias.</p><ol class="if-history">'+(db.log.length?db.log.map(x=>'<li><small>'+safe(new Date(x.at).toLocaleString('pt-BR'))+'</small><strong>'+safe(x.who)+'</strong><p>'+safe(x.what)+'</p></li>').join(''):'<li>Nenhuma ação registrada ainda.</li>')+'</ol>';
+ content='<p class="if-explain">Linha do tempo de atividades administrativas.</p><ol class="if-history">'+(db.log.length?db.log.map(x=>'<li><small>'+safe(new Date(x.at).toLocaleString('pt-BR'))+'</small><strong>'+safe(x.who)+'</strong><p>'+safe(x.what)+'</p></li>').join(''):'<li>Nenhuma ação registrada ainda.</li>')+'</ol>';
  }else{
- const heading='<p class="if-explain">'+(role==='paciente'?'Peça um atendimento fictício e acompanhe a resposta da secretaria.':role==='secretario'?'Analise os pedidos recebidos e confirme os horários, verificando a sala.':role==='medico'?'Acompanhe os atendimentos confirmados para Dra. Mariana Silva.':'Confira a movimentação e o total de agendamentos integrados.')+'</p><div class="if-metrics"><div><strong>'+total+'</strong><small>Solicitações</small></div><div><strong>'+pending+'</strong><small>Pendentes</small></div><div><strong>'+confirmed+'</strong><small>Confirmadas</small></div></div>';
- const form=role==='paciente'?'<form id="if-request" class="if-form"><h3>Novo pedido demonstrativo</h3><div class="if-grid"><label>Serviço<select name="service"><option>Avaliação Neuropsicológica</option><option>Avaliação Cognitiva</option><option>Psicoterapia</option></select></label><label>Data<input name="date" type="date" min="'+today()+'" value="'+nextDay()+'" required></label><label>Horário<input name="time" type="time" min="08:00" max="17:30" value="09:30" step="900" required></label><label>Modalidade<select name="mode"><option>Presencial</option><option>Online</option></select></label></div><p class="if-disclaimer">Paciente Lucas Mendes · Profissional Dra. Mariana Silva (fictícios).</p><button type="submit" class="if-primary">Solicitar atendimento de exemplo</button></form>':'';
+ const heading='<p class="if-explain">'+(role==='paciente'?'Solicite um atendimento e acompanhe a resposta da secretaria.':role==='secretario'?'Analise os pedidos recebidos e confirme os horários, verificando a sala.':role==='medico'?'Acompanhe os atendimentos confirmados para Dra. Mariana Silva.':'Confira a movimentação e o total de agendamentos integrados.')+'</p><div class="if-metrics"><div><strong>'+total+'</strong><small>Solicitações</small></div><div><strong>'+pending+'</strong><small>Pendentes</small></div><div><strong>'+confirmed+'</strong><small>Confirmadas</small></div></div>';
+ const form=role==='paciente'?'<form id="if-request" class="if-form"><h3>Novo pedido de agendamento</h3><div class="if-grid"><label>Serviço<select name="service"><option>Avaliação Neuropsicológica</option><option>Avaliação Cognitiva</option><option>Psicoterapia</option></select></label><label>Data<input name="date" type="date" min="'+today()+'" value="'+nextDay()+'" required></label><label>Horário<input name="time" type="time" min="08:00" max="17:30" value="09:30" step="900" required></label><label>Modalidade<select name="mode"><option>Presencial</option><option>Online</option></select></label></div><p class="if-disclaimer">Paciente Lucas Mendes · Profissional Dra. Mariana Silva (fictícios).</p><button type="submit" class="if-primary">Solicitar atendimento de exemplo</button></form>':'';
  const records=db.requests.filter(x=>role!=='medico'||normalize(x.professional)==='mariana silva').slice().reverse();
  const rows=records.length?records.map(r=>{
   let controls='';
@@ -92,7 +92,7 @@ function draw(){
  }).join(''):'<p class="if-empty">Ainda não há pedidos compartilhados. Inicie pelo painel do Paciente.</p>';
  content=heading+form+'<h3 class="if-list-heading">Agendamentos do fluxo integrado</h3>'+rows;
  }
- $('#if-content').innerHTML='<header class="if-head"><div><span>ICON · DEMONSTRAÇÃO ACADÊMICA</span><h2 id="if-title">'+(view==='fluxo'?'Fluxo integrado':view==='tutorial'?'Tutorial':'Histórico de ações')+'</h2></div><button type="button" id="if-close" aria-label="Fechar">×</button></header><div class="if-tabs"><button data-tab="fluxo" '+(view==='fluxo'?'aria-current="page"':'')+'>Agendamentos</button><button data-tab="historico" '+(view==='historico'?'aria-current="page"':'')+'>Histórico</button><button data-tab="tutorial" '+(view==='tutorial'?'aria-current="page"':'')+'>Tutorial</button></div><div class="if-body">'+content+'</div><footer class="if-foot">Dados exclusivamente fictícios · armazenamento local · sem autenticação real</footer>';
+ $('#if-content').innerHTML='<header class="if-head"><div><span>ICON · CENTRAL DE OPERAÇÕES</span><h2 id="if-title">'+(view==='fluxo'?'Fluxo integrado':view==='tutorial'?'Tutorial':'Histórico de ações')+'</h2></div><button type="button" id="if-close" aria-label="Fechar">×</button></header><div class="if-tabs"><button data-tab="fluxo" '+(view==='fluxo'?'aria-current="page"':'')+'>Agendamentos</button><button data-tab="historico" '+(view==='historico'?'aria-current="page"':'')+'>Histórico</button><button data-tab="tutorial" '+(view==='tutorial'?'aria-current="page"':'')+'>Tutorial</button></div><div class="if-body">'+content+'</div><footer class="if-foot">Dados exclusivamente fictícios · armazenamento local · sem autenticação real</footer>';
 }
 function conflict(req,room,db){
  const a={...req,duration:duration[req.service]||60};
@@ -109,7 +109,7 @@ function conflict(req,room,db){
 }
 function init(){
  const root=$('#main-content')||$('#page-content');
- const bar=document.createElement('div');bar.className='if-bar';bar.innerHTML='<div><b>FLUXO INTEGRADO · EXEMPLO ACADÊMICO</b><span id="if-summary"></span></div><button id="if-open" type="button">Acompanhar →</button>';
+ const bar=document.createElement('div');bar.className='if-bar';bar.innerHTML='<div><b>FLUXO INTEGRADO</b><span id="if-summary"></span></div><button id="if-open" type="button">Acompanhar →</button>';
  root?.parentNode?.insertBefore(bar,root);
  const dock=document.createElement('div');dock.className='if-dock';dock.innerHTML='<button id="if-flow" type="button">↗ Fluxo <span id="if-count">0</span></button><button id="if-theme" type="button">☾ Tema escuro</button><button id="if-help" type="button">? Tutorial</button>';
  document.body.append(dock);
@@ -127,7 +127,7 @@ function init(){
   if(action.dataset.cancel&&r.status==='Confirmada'){r.status='Cancelamento solicitado';log(db,'Paciente','Solicitou cancelamento de '+r.id+'.');}
   if(action.dataset.accept&&r.status==='Cancelamento solicitado'){r.status='Cancelada';log(db,'Secretaria','Cancelou o agendamento '+r.id+'.');}
   if(action.dataset.refuse&&r.status==='Cancelamento solicitado'){r.status='Confirmada';log(db,'Secretaria','Manteve o horário '+r.id+'.');}
-  if(write(db))notify('Registro de demonstração atualizado.');
+  if(write(db))notify('Registro atualizado.');
  });
  dialog.addEventListener('submit',e=>{
   if(e.target.id==='if-request'){
@@ -136,7 +136,7 @@ function init(){
    const db=load(),id='FLX-'+Date.now().toString(36).toUpperCase();
    db.requests.push({id,patient:'Lucas Mendes',professional:'Dra. Mariana Silva',date,time,service,mode:String(f.get('mode')),room:'',status:'Recebida',createdAt:new Date().toISOString()});
    log(db,'Paciente','Solicitou '+service+' em '+format(date)+' às '+time+'.');
-   if(write(db))notify('Pedido fictício recebido. Abra a Secretaria neste navegador.');
+   if(write(db))notify('Pedido registrado. Acompanhe na Secretaria.');
   }
   if(e.target.matches('[data-confirm]')){
    e.preventDefault();const db=load(),r=db.requests.find(x=>x.id===e.target.dataset.confirm);if(!r||r.status!=='Recebida')return;
