@@ -50,38 +50,52 @@
     // Ao expandir, só os cards posteriores na mesma coluna são deslocados.
     const specialtyGrid = $('.specialty-grid');
     if (specialtyGrid) {
-      const specialtyCards = $('.specialty-card', specialtyGrid);
+      const specialtyCards = $$('.specialty-card', specialtyGrid);
       let specialtyFrame = 0;
+      // Desktop: 4 trilhas, mas 3 linhas visuais (3 + 3 + 2 cards).
+      // Cards largos ocupam duas trilhas. A abertura só desloca os cards
+      // abaixo nas trilhas que realmente são ocupadas.
+      const desktopPositions = [
+        [0, 2], [2, 1], [3, 1],
+        [0, 1], [1, 1], [2, 2],
+        [0, 2], [2, 2]
+      ];
+
       const layoutSpecialties = () => {
         specialtyFrame = 0;
-        const availableWidth = specialtyGrid.clientWidth;
-        if (!availableWidth || !specialtyCards.length) return;
+        const width = specialtyGrid.clientWidth;
+        if (!width || !specialtyCards.length) return;
 
         const columns = window.matchMedia('(max-width: 620px)').matches ? 1 :
-          window.matchMedia('(max-width: 980px)').matches ? 2 : 3;
-        const gap = parseFloat(getComputedStyle(specialtyGrid).getPropertyValue('--specialty-gap')) || 16;
-        const cardWidth = Math.max(0, (availableWidth - gap * (columns - 1)) / columns);
+          window.matchMedia('(max-width: 980px)').matches ? 2 : 4;
+        const gap = parseFloat(getComputedStyle(specialtyGrid).getPropertyValue('--specialty-gap')) || 12;
+        const laneWidth = Math.max(0, (width - gap * (columns - 1)) / columns);
+        const placements = specialtyCards.map((card, index) =>
+          columns === 4 ? desktopPositions[index] : [index % columns, 1]
+        );
 
-        // Primeiro define todas as larguras; depois mede as alturas reais.
-        // Evita os espaços vazios e o aumento de toda a linha do CSS Grid.
+        // Aplicar primeiro todas as larguras evita medidas inconsistentes.
         specialtyCards.forEach((card, index) => {
-          const col = index % columns;
-          card.style.width = `${cardWidth}px`;
-          card.style.left = `${col * (cardWidth + gap)}px`;
+          const [start, span] = placements[index];
+          card.style.width = `${laneWidth * span + gap * (span - 1)}px`;
+          card.style.left = `${start * (laneWidth + gap)}px`;
         });
         specialtyGrid.classList.add('is-masonry');
 
-        const heights = Array(columns).fill(0);
+        const laneBottom = Array(columns).fill(0);
         specialtyCards.forEach((card, index) => {
-          const col = index % columns;
-          card.style.top = `${heights[col]}px`;
-          heights[col] += card.getBoundingClientRect().height + gap;
+          const [start, span] = placements[index];
+          const top = Math.max(...laneBottom.slice(start, start + span));
+          card.style.top = `${top}px`;
+          const bottom = top + card.getBoundingClientRect().height + gap;
+          for (let lane = start; lane < start + span; lane++) laneBottom[lane] = bottom;
         });
-        specialtyGrid.style.height = `${Math.max(0, ...heights.map(h => h - gap))}px`;
+        specialtyGrid.style.height = `${Math.max(0, ...laneBottom.map(h => h - gap))}px`;
       };
       const scheduleSpecialtyLayout = () => {
         if (!specialtyFrame) specialtyFrame = window.requestAnimationFrame(layoutSpecialties);
       };
+
       specialtyCards.forEach(card => card.addEventListener('toggle', scheduleSpecialtyLayout));
       window.addEventListener('resize', scheduleSpecialtyLayout, { passive: true });
       window.addEventListener('pageshow', scheduleSpecialtyLayout);
