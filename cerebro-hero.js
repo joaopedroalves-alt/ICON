@@ -9,7 +9,7 @@
 
   function geometry(){
     // Superfície fundida: hemisférios, região temporal, cerebelo e tronco.
-    const nx=16,ny=10,nz=13,lo=[-1.65,-1.62,-1.95],hi=[1.65,1.36,1.90];
+    const nx=12,ny=7,nz=9,lo=[-1.65,-1.62,-1.95],hi=[1.65,1.36,1.90];
     const steps=[(hi[0]-lo[0])/nx,(hi[1]-lo[1])/ny,(hi[2]-lo[2])/nz];
     const oval=(x,y,z,cx,cy,cz,rx,ry,rz)=>
       (Math.hypot((x-cx)/rx,(y-cy)/ry,(z-cz)/rz)-1)*Math.min(rx,ry,rz);
@@ -132,8 +132,8 @@
       holder.appendChild(canvas);
       scene=new THREE.Scene();brain=new THREE.Group();scene.add(brain);
       const g=geometry();
-      const lineMaterial=new THREE.LineBasicMaterial({color:0xaeefff,transparent:true,opacity:.49,depthWrite:false});
-      const pointMaterial=new THREE.PointsMaterial({color:0xd6ffff,size:.033,sizeAttenuation:true,transparent:true,opacity:.94});
+      const lineMaterial=new THREE.LineBasicMaterial({color:0xaeefff,transparent:true,opacity:.42,depthWrite:false});
+      const pointMaterial=new THREE.PointsMaterial({color:0xd6ffff,size:.030,sizeAttenuation:true,transparent:true,opacity:.82});
       brain.add(new THREE.LineSegments(new THREE.WireframeGeometry(g),lineMaterial),new THREE.Points(g,pointMaterial));
       brain.userData.radius=g.boundingSphere.radius;
       camera=new THREE.OrthographicCamera(-2,2,2,-2,.1,30);
