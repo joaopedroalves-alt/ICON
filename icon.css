@@ -6408,3 +6408,39 @@ body.icon-dashboard.if-dark :is(button,a,[role="button"]):focus-visible {
     transition:none !important;
   }
 }
+
+
+/* Tema claro: azul suave nos controles secundários; sem afetar botões de alerta. */
+@media (hover:hover) {
+  body.icon-dashboard:not(.if-dark) :is(
+    .icon-btn,.icon-button,.btn-secondary,.btn-outline,.btn-ghost,
+    .small-action:not(.danger):not(.action-danger),
+    .select-filter,.segmented button,.segment button,.tab,.tabs .tab,
+    .notification-all,.notification-footer,.popover-footer
+  ):hover:not(:disabled):not(.active):not(.selected):not([aria-current="page"]) {
+    background-color:#e7f1f7 !important;
+    border-color:#aacbd9 !important;
+    color:#17465b !important;
+    box-shadow:none !important;
+  }
+  body.icon-dashboard:not(.if-dark) .sidebar :is(
+    .side-link,.nav-link,.nav-item
+  ):hover:not(.active):not([aria-current="page"]) {
+    background-color:#234f64 !important;
+    color:#f2f9fc !important;
+  }
+  body.icon-dashboard:not(.if-dark) :is(
+    .data-table,.table-scroll,.table-panel
+  ) tbody tr:hover > :is(td,th) {
+    background-color:#edf5fa !important;
+    color:#253c49 !important;
+  }
+  body.icon-dashboard:not(.if-dark) :is(
+    .notification-row,.notification-card,.popover-item,.pop-item,
+    .doc-row,.appointment-row,.week-entry,.day-event,.week-event,
+    .room-booking,.confirmation-item
+  ):hover {
+    background-color:#edf5fa !important;
+    border-color:#c4dce6 !important;
+  }
+}
