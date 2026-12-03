@@ -109,8 +109,11 @@ function conflict(req,room,db){
 }
 function init(){
  const root=$('#main-content')||$('#page-content');
+ // O Paciente renderiza dentro de #page-content, que fica em um <main> com padding.
+ // Posicionar a faixa antes desse <main>, como nos outros dashboards.
+ const barAnchor=root?.id==='page-content' ? (root.closest('main') || root) : root;
  const bar=document.createElement('div');bar.className='if-bar';bar.innerHTML='<div><b>FLUXO INTEGRADO</b><span id="if-summary"></span></div><button id="if-open" type="button">Acompanhar →</button>';
- root?.parentNode?.insertBefore(bar,root);
+ barAnchor?.parentNode?.insertBefore(bar,barAnchor);
  const dock=document.createElement('div');dock.className='if-dock';dock.innerHTML='<button id="if-flow" type="button">↗ Fluxo <span id="if-count">0</span></button><button id="if-theme" type="button">☾ Tema escuro</button><button id="if-help" type="button">? Tutorial</button>';
  document.body.append(dock);
  dialog=document.createElement('dialog');dialog.id='if-dialog';dialog.setAttribute('aria-labelledby','if-title');dialog.innerHTML='<div id="if-content"></div>';document.body.append(dialog);
