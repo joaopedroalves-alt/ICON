@@ -6082,3 +6082,14 @@ body.icon-page-home::-webkit-scrollbar{
   width:0;
   height:0;
 }
+
+
+/* ICON · SUPRATÍTULOS REMOVIDOS — mantém títulos e elementos funcionais.
+   Os identificadores dos diálogos permanecem no DOM para os scripts. */
+body.icon-page-home .section-heading { margin-top:0; }
+body.icon-page-home .hero-copy h1 { margin-top:0; }
+body.icon-page-home :is(.specialty-detail,.service-detail) > p:first-of-type {margin-top:0;}
+body.icon-dashboard :is(.page-heading h1,.page-header h1,.overview-intro h1,.panel-head h2,.section-mini h2) {margin-top:0;}
+body.icon-dashboard :is(#dialog-eyebrow,#modal-eyebrow,#dialog-label) {display:none!important;}
+body.icon-dashboard .record-reference {display:inline-block;margin:0 0 8px;color:#54727b;font:600 11px/1.4 Inter,system-ui,sans-serif;letter-spacing:0;}
+body.icon-dashboard.if-dark .record-reference {color:#B9D9E8;}
