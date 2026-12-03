@@ -72,12 +72,37 @@ async function inspect(page) {
         });
       }
     }
+    const offenders = overflow > 3 ? Array.from(document.querySelectorAll('body *'))
+      .map(el => {
+        const style = getComputedStyle(el);
+        const box = el.getBoundingClientRect();
+        if (style.display === 'none' || style.visibility === 'hidden' ||
+            box.width < 2 || box.height < 2 || box.right <= viewport + 2) return null;
+        let clippedBy = '';
+        for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+          const over = getComputedStyle(a).overflowX;
+          if (['hidden','clip','scroll','auto'].includes(over)) {
+            clippedBy = a.tagName.toLowerCase() + '.' + a.className;
+            break;
+          }
+        }
+        return {
+          element: el.tagName.toLowerCase() + '.' + String(el.className || '').trim().replace(/\\s+/g, '.').slice(0,85),
+          right: Math.round(box.right),
+          width: Math.round(box.width),
+          clippedBy: clippedBy.slice(0,85)
+        };
+      })
+      .filter(Boolean).slice(0,32) : [];
     const doc = document.querySelector('.if-bar');
     const bar = doc ? doc.getBoundingClientRect() : null;
     return {
       viewport,
+      innerWidth: window.innerWidth,
       pageWidth,
+      bodyWidth: document.body?.scrollWidth || 0,
       overflow,
+      offenders,
       scrollers,
       clippedControls,
       bar: bar && {
@@ -125,7 +150,7 @@ async function main() {
             const suffix = file + '/' + theme + '/' + size.width + 'x' + size.height;
             const issues = [];
             if (m.overflow > 3) {
-              issues.push('a página excede a viewport em ' + m.overflow + ' px');
+              issues.push('a página excede a viewport em ' + m.overflow + ' px; largura interna=' + m.innerWidth + '; elementos: ' + JSON.stringify(m.offenders));
             }
             if (m.scrollers.some(x => x.content > x.width + 3 && !x.scrolling)) {
               issues.push('tabela ou calendário sem rolagem própria');
