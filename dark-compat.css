@@ -430,3 +430,54 @@ body.icon-dashboard.if-dark :is(
 ):hover {
   background:#2a586d !important;
 }
+
+
+/* Busca no modo escuro: fundo azul-profundo e texto claro em todos os perfis. */
+body.icon-dashboard.if-dark :is(.global-search,.filter-search,label.search) {
+  background-color:#102f40 !important;
+  border-color:#41697a !important;
+  color:#edf8fa !important;
+}
+body.icon-dashboard.if-dark :is(
+  .global-search input,.filter-search input,label.search input,
+  .search-field input
+) {
+  color:#f4fafc !important;
+  -webkit-text-fill-color:#f4fafc;
+  caret-color:#b9e8f4 !important;
+}
+body.icon-dashboard.if-dark :is(
+  .global-search input,.filter-search input,label.search input,
+  .search-field input
+)::placeholder {
+  color:#b9d1dc !important;
+  -webkit-text-fill-color:#b9d1dc;
+  opacity:1;
+}
+body.icon-page-medico.if-dark .search-field input,
+body.icon-page-secretario.if-dark .search-field input {
+  background-color:#102f40 !important;
+  border-color:#41697a !important;
+}
+body.icon-dashboard.if-dark :is(.global-search,.filter-search,label.search):focus-within,
+body.icon-dashboard.if-dark :is(.search-field input):focus {
+  background-color:#174357 !important;
+  border-color:#78bbd2 !important;
+}
+body.icon-dashboard.if-dark :is(
+  .global-search,.filter-search,.search-field,label.search
+) :is(svg,.ico) {
+  color:#a8d6e7 !important;
+}
+body.icon-dashboard.if-dark :is(
+  .global-search input,.filter-search input,.search-field input,label.search input
+)::-webkit-search-cancel-button {
+  cursor:pointer;
+}
+body.icon-dashboard.if-dark :is(
+  .global-search input,.filter-search input,.search-field input,label.search input
+):-webkit-autofill {
+  -webkit-text-fill-color:#f4fafc !important;
+  -webkit-box-shadow:0 0 0 1000px #102f40 inset !important;
+  caret-color:#b9e8f4 !important;
+}
